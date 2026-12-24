@@ -1,6 +1,8 @@
 package com.meridian.hms;
 
 import com.meridian.hms.config.DataSeeder;
+import com.meridian.hms.config.DemoAccounts;
+import com.meridian.hms.config.DemoHistory;
 import com.meridian.hms.domain.*;
 import com.meridian.hms.domain.Enums.*;
 import com.meridian.hms.repository.*;
@@ -21,6 +23,11 @@ import static org.assertj.core.api.Assertions.assertThat;
         "APP_ADMIN_EMAIL=owner@example.com", "APP_ADMIN_PASSWORD=LongEnoughPassword1"})
 class SampleDataTest {
     @Autowired DataSeeder seeder;
+    @Autowired DemoHistory history;
+    @Autowired PrescriptionRepository prescriptions;
+    @Autowired DispenseRepository dispenses;
+    @Autowired NotificationRepository notifications;
+    @Autowired org.springframework.security.crypto.password.PasswordEncoder encoder;
     @Autowired UserRepository users;
     @Autowired PatientRepository patients;
     @Autowired DoctorRepository doctors;
@@ -41,19 +48,20 @@ class SampleDataTest {
     @Test void sampleHospitalIsCompleteConsistentAndAddedOnce() {
         long people = users.count(), visits = appointments.count();
         seeder.run();
+        history.run();
         assertThat(users.count()).isEqualTo(people);
         assertThat(appointments.count()).isEqualTo(visits);
 
         assertThat(departments.count()).isEqualTo(12);
         assertThat(doctors.count()).isEqualTo(26);
         assertThat(patients.count()).isEqualTo(120);
-        assertThat(visits).isEqualTo(450L);
+        assertThat(visits).isBetween(830L, 844L);
         assertThat(medicines.count()).isEqualTo(45);
         assertThat(labTests.count()).isEqualTo(24);
-        assertThat(labOrders.count()).isEqualTo(120);
+        assertThat(labOrders.count()).isGreaterThan(200);
         assertThat(beds.count()).isEqualTo(72);
-        assertThat(records.count()).isGreaterThan(180);
-        assertThat(feedback.count()).isEqualTo(12);
+        assertThat(records.count()).isGreaterThan(480);
+        assertThat(feedback.count()).isEqualTo(14);
         assertThat(users.findAll()).filteredOn(u -> "PENDING".equals(u.getApprovalStatus())).hasSize(4).noneMatch(User::isActive);
         assertThat(medicines.countLowStock()).isGreaterThan(0);
 
@@ -85,6 +93,26 @@ class SampleDataTest {
                     && !a.getDateTime().toLocalDate().isAfter(leave.getEndDate()));
         }
 
+        LocalDateTime yearAgo = now.minusDays(330);
+        assertThat(all).anyMatch(a -> a.getDateTime().isBefore(yearAgo));
+        assertThat(all).filteredOn(a -> a.getDateTime().toLocalDate().equals(now.toLocalDate())).hasSizeGreaterThanOrEqualTo(14);
+        assertThat(all.stream().map(a -> a.getPatient().getId() + "@" + a.getDateTime())).doesNotHaveDuplicates();
+        assertThat(invoices.findAll().stream().map(Invoice::getInvoiceNumber)).doesNotHaveDuplicates();
+
+        // Each account used in a demonstration has something on its own pages.
+        Patient regular = patients.findByUserEmailIgnoreCase("kumudu.munasinghe@example.com").orElseThrow();
+        Doctor physician = doctors.findByUserId(users.findByEmailIgnoreCase("kavindu.rathnayake@example.com").orElseThrow().getId()).orElseThrow();
+        assertThat(appointments.countByPatientId(regular.getId())).isGreaterThan(12);
+        assertThat(prescriptions.findByPatientIdOrderByCreatedAtDesc(regular.getId())).hasSizeGreaterThan(5);
+        assertThat(dispenses.findByPatientIdOrderByCreatedAtDesc(regular.getId())).hasSizeGreaterThan(5);
+        assertThat(labOrders.findAll()).anyMatch(o -> o.getPatient().getId().equals(regular.getId()));
+        assertThat(admissions.findAll()).anyMatch(a -> a.getPatient().getId().equals(regular.getId()));
+        assertThat(appointments.countByDoctorId(physician.getId())).isGreaterThan(80);
+        for (String email : List.of("kumudu.munasinghe", "kavindu.rathnayake", "gayani.kodikara", "shehan.mendis")) {
+            Long id = users.findByEmailIgnoreCase(email + "@example.com").orElseThrow().getId();
+            assertThat(notifications.findAll()).anyMatch(n -> n.getUser().getId().equals(id));
+        }
+
         assertThat(invoices.findAll()).isNotEmpty().allSatisfy(i -> {
             BigDecimal paid = i.getPayments().stream().map(Invoice.Payment::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
             assertThat(paid).isEqualByComparingTo(i.getAmountPaid());
@@ -106,5 +134,18 @@ class SampleDataTest {
         assertThat(current.stream().map(a -> a.getPatient().getId())).doesNotHaveDuplicates();
         assertThat(current.stream().map(a -> a.getBed().getId())).doesNotHaveDuplicates();
         assertThat(current).allSatisfy(a -> assertThat(a.getAdmittedAt()).isBefore(now));
+    }
+
+    @Test void demoSignInOpensFourSampleAccountsAndClosesThemAgain() {
+        new DemoAccounts(users, encoder, "LongDemoPassword1").run();
+        List<User> open = users.findAll().stream().filter(u -> u.getRole() != Role.ADMIN && !u.getPasswordHash().equals(User.NO_PASSWORD)).toList();
+        assertThat(open).extracting(User::getRole).containsExactlyInAnyOrder(Role.DOCTOR, Role.PATIENT, Role.RECEPTIONIST, Role.PHARMACIST);
+        assertThat(open).allMatch(u -> encoder.matches("LongDemoPassword1", u.getPasswordHash()));
+        for (String unusable : List.of("short", "")) {
+            new DemoAccounts(users, encoder, unusable).run();
+            assertThat(users.findAll()).filteredOn(u -> u.getRole() != Role.ADMIN).allMatch(u -> u.getPasswordHash().equals(User.NO_PASSWORD));
+            new DemoAccounts(users, encoder, "LongDemoPassword1").run();
+        }
+        new DemoAccounts(users, encoder, "").run();
     }
 }
