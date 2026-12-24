@@ -30,15 +30,7 @@ Neon eken dena `postgresql://user:password@...` link eka kelinma danna epa, Java
 
 ## E. JWT secret eka
 
-PowerShell eke:
-
-```powershell
-$b = New-Object byte[] 48
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
-[Convert]::ToBase64String($b)
-```
-
-Ena eka `MERIDIAN_JWT_SECRET` widiyata Render ekata danna.
+Mukuth karanna one na. Render eka `MERIDIAN_JWT_SECRET` eka auto hadanawa (`render.yaml`).
 
 ## F. GitHub
 
@@ -49,12 +41,12 @@ Ena eka `MERIDIAN_JWT_SECRET` widiyata Render ekata danna.
 
 1. [render.com](https://render.com) eken GitHub account eken sign up wenna.
 2. **New > Blueprint** eken `Web-Application` repo eka thoranna.
-3. `03_HOSTING_CICD_SPEC.md` eke table eke thiyena values danna.
+3. Render ahana values danna: `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` (Neon), `BREVO_API_KEY`, `APP_MAIL_FROM` (Brevo), `OPENAI_API_KEY` (**Groq key eka**). Anith ewa `render.yaml` eken auto enawa. `APP_CORS_ORIGINS` ekata danata `https://meridian-hms.onrender.com` danna.
 4. Palaweni start ekata witharak:
    - `APP_ADMIN_EMAIL`: oyage email eka
    - `APP_ADMIN_PASSWORD`: akuru 12kata wadi aluth password ekak
    - `APP_SEED_ENABLED`: `true`
-5. Site eka open wunama address eka `APP_CORS_ORIGINS` ekata danna.
+5. Site eke address eka `https://meridian-hms.onrender.com` nemei nam, `APP_CORS_ORIGINS` eka aththa address ekata maru karanna (anthimata `/` nathuwa).
 6. Admin widiyata login wela balanna.
 7. **`APP_ADMIN_EMAIL` saha `APP_ADMIN_PASSWORD` makala, `APP_SEED_ENABLED` eka `false` karanna.**
 

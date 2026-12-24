@@ -1,10 +1,9 @@
 # Meridian HMS — React + Express/Node + Spring Boot Hybrid
 
-> **Current build / pre-commit checks:** Start with [CURRENT_SETUP.md](docs/CURRENT_SETUP.md) and [PRECOMMIT_REVIEW.md](docs/PRECOMMIT_REVIEW.md). There are five roles: Administrator, Doctor, Patient, Receptionist and Pharmacist. Node.js 20+ and Java 21 are required. Local AI uses Ollama; models, databases, backups and JAR binaries are excluded from Git. Older demo/startup notes below are historical.
-
-> **Personal account update:** Follow [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md) for current startup and account instructions. Demo sign-in has been removed and automatic demo seeding is disabled. Register a patient account and then sign in with your own password. Existing database records are preserved. Historical demo instructions below only apply when demo seeding is explicitly enabled.
-
-> **NEW — Option A hybrid gateway:** This package now includes a genuine **Node.js + Express** application in front of the existing **React + Spring Boot** application. Run `START-HYBRID-WINDOWS.bat` or `./START-HYBRID-LINUX-MAC.sh`, then browse **http://localhost:5000**. The Express gateway proxies the existing hospital APIs and adds a persistent, authenticated **Feedback & Support** service at `/support`. See [Hybrid Gateway — run & API guide](docs/HYBRID_GATEWAY.md). This is **not** MongoDB/MERN; the Spring/H2 hospital modules are unchanged. The original standalone Spring Boot runners still work on port **8080**.
+> **Start here**
+> - Run it on this computer: [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md)
+> - Put it online for free: [docs/build/05_MANUAL_STEPS.md](docs/build/05_MANUAL_STEPS.md)
+> - There are five roles: Administrator, Doctor, Patient, Receptionist and Pharmacist. Every new account must confirm its email address, staff also need the administrator's approval, and there is only one administrator.
 
 A complete hospital management system with three role-specific portals on one API:
 **patients** book and pay, **doctors** run their clinics and write records, and
@@ -25,7 +24,8 @@ was rebuilt against the new API and ships inside the same executable jar.
 - [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [Quick start](#quick-start)
-- [Demo accounts](#demo-accounts)
+- [Accounts and sample data](#accounts-and-sample-data)
+- [Hosting and CI/CD](#hosting-and-cicd)
 - [Feature tour](#feature-tour)
 - [Architecture](#architecture)
 - [Business rules that are actually enforced](#business-rules-that-are-actually-enforced)
@@ -85,10 +85,10 @@ More in [`docs/screenshots`](docs/screenshots).
 | Layer | Choice |
 |---|---|
 | Runtimes | **Node.js 20+** (Express gateway) + **Java 21** (hospital backend) |
-| Gateway and new service | **Express 4**, Helmet, Express Rate Limit; disk-persisted Feedback & Support |
+| Gateway and new service | **Express 4**, Helmet, Express Rate Limit (optional local proxy) |
 | Framework | Spring Boot 3.5 (Web, Data JPA, Security, Validation, AOP) |
 | Auth | JWT access + refresh tokens (`jjwt`), BCrypt password hashing |
-| Database | H2 file database (default) · MySQL 8 via the `mysql` profile |
+| Database | H2 file database (local) · PostgreSQL via the `postgres` profile (hosted) · MySQL 8 via the `mysql` profile |
 | API docs | springdoc-openapi (Swagger UI) |
 | PDF | OpenPDF 2.x |
 | Frontend | React 18, Vite 5, React Router 6, Axios |
@@ -115,8 +115,8 @@ chmod +x RUN-LINUX-MAC.sh
 java -jar hospital-management-system.jar
 ```
 
-Open **http://localhost:8080**. The first start creates `./data/meridian.mv.db` and seeds the demo
-hospital (users, appointments, records, invoices, stock, lab orders, beds, notifications, audit rows).
+Open **http://localhost:8080**. The first start creates an empty database in
+`./data/meridian.mv.db`. Run `SETUP-ADMIN.ps1` once to create the administrator.
 
 ### Option B — build from source
 
@@ -184,7 +184,7 @@ java -jar .\hospital-management-system.jar
 ```
 
 Wait for `Started HmsApplication` in the terminal, then open **http://localhost:8080**.
-Sign in with `admin@hospital.test` / `Password123!`.
+Create your account as described in [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md).
 
 > In VS Code you can also press **Ctrl+Shift+B** (default build task) to rebuild, or use
 > **Terminal → Run Task… → "1 · Run packaged app"**.
@@ -232,7 +232,6 @@ Or press **Ctrl+Shift+B** and run the **"Build all (frontend + jar)"** task.
 
 - Stop the server with **Ctrl+C** in its terminal.
 - Restart with the same command. Data is kept in `data/` (jar) or `backend/data/` (dev run).
-- To reset the demo: stop the server, delete the `data` folder, start again.
 
 **10. Useful URLs**
 
@@ -243,35 +242,39 @@ Or press **Ctrl+Shift+B** and run the **"Build all (frontend + jar)"** task.
 | http://localhost:8080/h2-console | Database console (JDBC `jdbc:h2:file:./data/meridian`, user `sa`, empty password) |
 | http://localhost:5173 | Frontend dev server (only while `npm run dev` is running) |
 
-### Reset the demo data
+---
 
-Stop the app, delete the `data/` folder, and start again. The seeder only runs against an empty
-database, so restarting never duplicates records.
+## Accounts and sample data
+
+There are no shared or demo logins.
+
+- **Everyone** registers with their own email address and confirms it with a 6-digit code. Locally, the code is printed in the backend terminal.
+- **Doctors, receptionists and pharmacists** can sign in only after the administrator approves them.
+- **The administrator** is created once with `SETUP-ADMIN.ps1` (or `APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD`). Nobody can register as one.
+
+`APP_SEED_ENABLED=true` adds invented Sri Lankan sample data to an **empty** database: 8 departments, 12 doctors, 4 staff, 40 patients, about 120 appointments, medicines, laboratory orders and 40 beds. These people use `@example.com` addresses and cannot sign in. Seeding never runs twice.
+
+Never delete the `data/` folder: it is the hospital database.
 
 ---
 
-## Demo accounts
+## Hosting and CI/CD
 
-Every seeded account uses the password **`Password123!`**.
+```
+Browser -> Render (Docker: Spring Boot + React) -> Neon PostgreSQL
+                                                -> Brevo (email)
+                                                -> Groq (AI assistant)
+GitHub push -> GitHub Actions -> Render deploys main if every check passes
+```
 
-| Role | Email | Name / note |
-|---|---|---|
-| Admin | `admin@hospital.test` | Asha Menon — full hospital access |
-| Admin | `admin.ops@hospital.test` | Ravi Kumar — second administrator |
-| Doctor | `doctor@hospital.test` | Dr. Alice Reed — Cardiology, Mon–Fri 09:00–13:00 |
-| Doctor | `doctor.neuro@hospital.test` | Dr. Ben Ortiz — Neurology, Tue/Thu/Sat 10:00–14:00 |
-| Doctor | `doctor.gp@hospital.test` | Dr. Chen Wu — General Medicine, Mon–Sat 08:00–12:00 |
-| Doctor | `doctor.ortho@hospital.test` | Dr. Priya Nair — Orthopaedics, Mon/Wed/Fri 14:00–18:00 |
-| Doctor | `doctor.paeds@hospital.test` | Dr. Samuel Kim — Paediatrics, split clinics |
-| Doctor | `doctor.cardio2@hospital.test` | Dr. Fatima Zahra — Preventive Cardiology |
-| Patient | `patient@hospital.test` | John Doe |
-| Patient | `patient.maya@hospital.test` | Maya Singh — currently admitted |
-| Patient | `patient.omar@hospital.test` | Omar Haddad — ICU in-patient |
-| Patient | `patient.nadeesha@hospital.test` | Nadeesha Perera — paediatric in-patient |
-| Patient | `patient.liam@hospital.test` | Liam Fernando — discharged after knee surgery |
-| Patient | `patient.aisha@hospital.test` | Aisha Khan |
+`render.yaml` describes the service, `.env.example` lists every setting, and `.github/workflows/ci.yml` runs the tests on H2 and PostgreSQL, then runs a full hospital workflow against the Docker image. The Node gateway is optional and only for local use.
 
-The login screen has **one-click demo buttons** for the admin, doctor and patient accounts.
+Free plan limits:
+
+- Render sleeps after 15 idle minutes. The next visit takes about a minute. It allows 750 hours a month.
+- Neon allows 1 GB of storage and 100 compute hours a month for each project.
+- Hibernate updates the tables automatically. For long-term use, move to versioned migrations with Flyway.
+- This suits a university project or demonstration, not real patient records, which need backups, legal compliance and a security review.
 
 ---
 
@@ -453,7 +456,7 @@ Base URL: `/api`. Send `Authorization: Bearer <accessToken>` for everything exce
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` · `GET /auth/me` · `PATCH /auth/profile`, `/auth/password` |
+| Auth | `POST /auth/register`, `/auth/register/verify`, `/auth/register/resend`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/login`, `/auth/refresh`, `/auth/logout` · `GET /auth/me` · `PATCH /auth/profile`, `/auth/password` |
 | Public | `GET /public/stats`, `/public/departments`, `/public/doctors`, `/public/doctors/{id}/availability` |
 | Users | `GET /users` · `GET /users/{id}` · `POST /users/staff` · `PATCH /users/{id}/status` (admin) |
 | Departments | `GET /departments` · `GET /departments/{id}` · `POST` / `PATCH` / `DELETE` (admin) |
@@ -466,6 +469,7 @@ Base URL: `/api`. Send `Authorization: Bearer <accessToken>` for everything exce
 | Laboratory | `GET /lab/tests` · `POST` / `PATCH` · `POST /lab/orders` · `GET /lab/orders` · `PATCH /orders/{id}/collect` · `/result` · `/cancel` |
 | Wards | `GET /wards` · `POST` / `PATCH` · `GET /wards/{id}/beds` · `POST /beds` · `PATCH /beds/{id}` · `/status` · `GET /beds/available` · admissions · `GET /occupancy` |
 | Notifications | `GET /notifications` · `/unread-count` · `PATCH /{id}/read` · `POST /read-all` |
+| Feedback | `POST /feedback` · `GET /feedback/mine` · `GET /feedback` and `PATCH /feedback/{id}` (admin) |
 | Audit | `GET /audit?action=&entity=&actor=&limit=` (admin) |
 | Dashboard | `GET /dashboard` — role-aware payload |
 
@@ -518,32 +522,13 @@ Rename the report and video with your index number before uploading, as required
 
 ## Testing & verification
 
-The delivered build was verified end to end against a live instance:
-
-- **Unit tests** (`mvn test`): **7 tests, 0 failures** covering invoice totals/discount caps/status
-  derivation and the availability rules (grid boundary, published window, non-working day).
-- **API smoke tests** (PowerShell/HTTP): login for all three roles, public stats, dashboard payloads,
-  doctor availability generation, successful booking, duplicate-booking rejection (`409`),
-  rescheduling, safe deletion of a cancelled appointment, completing a visit → invoice, medical
-  record + prescription creation, partial payment, invoice PDF download, pharmacy dispensing with
-  stock decrement, lab collect + result, admission + discharge + invoice, notifications and audit
-  entries.
-- **UI walkthrough** (headless Chrome via Playwright): signed in as admin, doctor and patient and
-  visited 18 screens. **0 console errors, 0 page errors, 0 HTTP 5xx responses.**
-- **Seed verification**: 14 users, 15 appointments, 5 invoices, 13 medicines, 20 beds, 3 active
-  admissions, 6 lab orders, notifications and audit entries on a fresh database.
-
-Reproduce the checks with:
-
 ```bash
-cd backend
-./mvnw test                                # Windows: .\mvnw.cmd test
-
-curl -s http://localhost:8080/api/public/stats
-curl -s -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@hospital.test","password":"Password123!"}'
+cd backend && ./mvnw verify      # Windows: .\mvnw.cmd verify
+cd gateway && npm test
+cd frontend && npm run build
 ```
+
+Set `TEST_DB_URL` and the `SPRING_DATASOURCE_*` variables to run the backend tests on PostgreSQL, as the CI workflow does. `scripts/check-isolated-workflows.py` drives a disposable server through registration, approval, booking, records, billing, pharmacy, laboratory, wards, feedback and password reset. Results are recorded in [docs/build/04_ACCEPTANCE_TESTS.md](docs/build/04_ACCEPTANCE_TESTS.md).
 
 ---
 
@@ -593,9 +578,7 @@ meridian-hms/
 |---|---|
 | `java: command not found` / old Java | Install JDK 21+ and run `java -version`. The jar targets Java 21 bytecode. |
 | Port 8080 already in use | `java -jar hospital-management-system.jar --server.port=8081` |
-| Demo logins fail | Make sure the app seeded: check the log for `Seed complete`. Delete `data/` and restart to reseed. |
-| `Table not found` / schema confusion | Stop the app, delete `data/`, restart. |
-| Want a clean demo | Stop the app, delete `data/`, start again. |
+| No email code arrives | Locally, read it in the backend terminal. Hosted, check the spam folder and Brevo's logs. |
 | Blank page after a rebuild | Rebuild the frontend (`npm run build`) before `mvn package`; the SPA is served from the jar. |
 | Invoice PDF won't download | PDFs require the backend; open the app through `http://localhost:8080`, not the Vite dev server without the proxy. |
 
@@ -606,13 +589,13 @@ meridian-hms/
 This is a portfolio/demo system, not a certified medical record product.
 
 - Single-node deployment: no clustering, no external object storage.
-- H2 is ideal for the demo; use MySQL for anything long-lived.
-- Notifications are in-app only (no email/SMS provider wired in).
+- H2 is for local use; use PostgreSQL for anything long-lived.
+- Email is used for codes and staff decisions. Appointment notifications are in-app only.
 - Payments are recorded, not processed by a gateway.
 - No file uploads (scans, attachments) yet.
 - Times are stored as server-local `LocalDateTime`; a multi-time-zone deployment would need a zone
   per clinic and UTC storage.
-- Stateless JWT logout disposes tokens client-side; there is no server-side denylist.
+- Signing out removes the token from the browser only. Changing or resetting the password ends every other session.
 
 ---
 
