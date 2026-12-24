@@ -20,8 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:role-workflows;DB_CLOSE_DELAY=-1","app.seed.enabled=false","spring.jpa.hibernate.ddl-auto=create-drop"})
+@SpringBootTest(properties={"app.rate-limit.auth-per-minute=10000","spring.datasource.url=${TEST_DB_URL:jdbc:h2:mem:role-workflows;DB_CLOSE_DELAY=-1}","app.seed.enabled=false","spring.jpa.hibernate.ddl-auto=create-drop"})
 @AutoConfigureMockMvc
+@org.springframework.context.annotation.Import(TestMail.class)
 class RoleWorkflowTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -38,6 +39,7 @@ class RoleWorkflowTest {
     @Autowired DispenseRepository dispenses;
     @Autowired PasswordEncoder encoder;
     @Autowired JwtService jwt;
+    @Autowired TestMail.Inbox inbox;
     Map<Role,String> tokens;
     Patient patient;
     Doctor doctor;
@@ -64,17 +66,17 @@ class RoleWorkflowTest {
         String text=mvc.perform(req).andExpect(status().is(status)).andReturn().getResponse().getContentAsString();
         return text.isEmpty()?json.createObjectNode():json.readTree(text);
     }
+    JsonNode registerAndVerify(Object body,String email) throws Exception {
+        String id=call(post("/api/auth/register"),null,body,200).at("/data/registrationId").asText();
+        return call(post("/api/auth/register/verify"),null,Map.of("registrationId",id,"code",inbox.latestCode(email)),200);
+    }
     @Test void allStaffRolesRequireApprovalBeforeLogin() throws Exception {
-        var adminEmail="new-admin"+suffix+"@example.com";
-        var admin=call(post("/api/auth/register"),null,Map.of("name","New Administrator","email",adminEmail,"password","TestPassword456!","role","ADMIN"),200);
-        assertThat(admin.at("/data/active").asBoolean()).isTrue();
-        assertThat(admin.at("/data/approvalStatus").asText()).isEqualTo("APPROVED");
-        call(post("/api/auth/login"),null,Map.of("email",adminEmail,"password","TestPassword456!"),200);
+        call(post("/api/auth/register"),null,Map.of("name","New Administrator","email","new-admin"+suffix+"@example.com","password","TestPassword456!","role","ADMIN"),403);
         for(Role role:List.of(Role.DOCTOR,Role.RECEPTIONIST,Role.PHARMACIST)) {
             String email="applicant-"+role+suffix+"@example.com";
             var body=Map.of("name","Applicant "+role,"email",email,"password","TestPassword456!","role",role,
                     "professionalLicense","LIC-123","departmentId",department.getId(),"specialization","General practice","active",true,"approvalStatus","APPROVED");
-            JsonNode created=call(post("/api/auth/register"),null,body,200).path("data");
+            JsonNode created=registerAndVerify(body,email).path("data");
             assertThat(created.path("active").asBoolean()).isFalse();
             assertThat(created.path("approvalStatus").asText()).isEqualTo("PENDING");
             var login=Map.of("email",email,"password","TestPassword456!");
@@ -89,7 +91,8 @@ class RoleWorkflowTest {
         call(post("/api/auth/register"),null,Map.of("name","Unlicensed","email","no-license"+suffix+"@example.com","password","TestPassword456!","role","PHARMACIST"),400);
     }
     @Test void rejectedApplicationsStayInactiveAndRoleBoundariesAreEnforced() throws Exception {
-        long id=call(post("/api/auth/register"),null,Map.of("name","Applicant","email","rejected"+suffix+"@example.com","password","TestPassword456!","role","RECEPTIONIST"),200).at("/data/id").asLong();
+        String rejected="rejected"+suffix+"@example.com";
+        long id=registerAndVerify(Map.of("name","Applicant","email",rejected,"password","TestPassword456!","role","RECEPTIONIST"),rejected).at("/data/id").asLong();
         call(patch("/api/users/"+id+"/review"),Role.ADMIN,Map.of("approve",false),400);
         call(patch("/api/users/"+id+"/review"),Role.ADMIN,Map.of("approve",false,"note","No hospital affiliation"),200);
         assertThat(users.findById(id).orElseThrow().isActive()).isFalse();

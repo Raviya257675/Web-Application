@@ -2,6 +2,7 @@ import AuthPhotoPanel from '../components/AuthPhotoPanel';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { publicApi } from '../api';
+import { savePending } from './VerifyEmail.jsx';
 import { useApi } from '../hooks/useApi';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Icon } from '../components/ui';
@@ -35,13 +36,14 @@ export default function Register() {
     }
     setBusy(true);
     try {
-      const created = await register({
+      const pending = await register({
         ...form,
         departmentId: form.role === 'DOCTOR' && form.departmentId ? Number(form.departmentId) : null,
         dob: form.dob || null,
         phone: form.phone || null,
       });
-      navigate('/login', { replace: true, state: { registered: true, pending: created.approvalStatus === 'PENDING' } });
+      savePending(pending);
+      navigate('/verify-email');
     } catch (err) {
       setError(err.message || 'Unable to create your account');
     } finally {
@@ -61,17 +63,16 @@ export default function Register() {
           <form onSubmit={submit}>
             {error ? <div className="error-box" style={{ marginBottom: 16 }}>{error}</div> : null}
             <label className="field"><span>Account role</span><select value={form.role} onChange={update('role')}>
-                <option value="PATIENT">Patient</option><option value="DOCTOR">Doctor</option><option value="ADMIN">Administrator</option><option value="RECEPTIONIST">Receptionist</option><option value="PHARMACIST">Pharmacist</option>
+                <option value="PATIENT">Patient</option><option value="DOCTOR">Doctor</option><option value="RECEPTIONIST">Receptionist</option><option value="PHARMACIST">Pharmacist</option>
               </select></label>
-            {form.role === 'ADMIN' && <p role="status">Administrator accounts can sign in immediately and approve staff applications from Staff & access.</p>}
-            {!['PATIENT','ADMIN'].includes(form.role) && <div className="card" style={{marginBottom:16}}><p>Staff access requires administrator approval. Your professional details will be reviewed before you can sign in.</p>
+            {form.role !== 'PATIENT' && <div className="card" style={{marginBottom:16}}><p>Staff access requires administrator approval. Your professional details will be reviewed before you can sign in.</p>
               {(form.role === 'DOCTOR' || form.role === 'PHARMACIST') && <label className="field"><span>Professional registration number</span><input required maxLength={120} value={form.professionalLicense} onChange={update('professionalLicense')} /></label>}
               {form.role === 'DOCTOR' && <><label className="field"><span>Department</span><select required value={form.departmentId} onChange={update('departmentId')}><option value="">Choose a department</option>{(departments.data || []).map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label><label className="field"><span>Specialization</span><input required maxLength={120} value={form.specialization} onChange={update('specialization')} /></label>{!departments.loading && !departments.data?.length && <p>The hospital must configure departments before doctors can apply. Contact administration.</p>}</>}
               <label className="field"><span>Application details</span><textarea maxLength={1000} value={form.applicationNote} onChange={update('applicationNote')} placeholder="Your qualifications, experience and hospital affiliation" /></label>
             </div>}
             <label className="field">
               <span>Full name</span>
-              <input required value={form.name} onChange={update('name')} placeholder="John Doe" autoComplete="name" />
+              <input required value={form.name} onChange={update('name')} placeholder="Sanduni Perera" autoComplete="name" />
             </label>
             <div className="grid-2">
               <label className="field">

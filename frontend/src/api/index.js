@@ -3,6 +3,10 @@ import { http, downloadInvoicePdf } from './client';
 export const authApi = {
   login: (body) => http.post('/auth/login', body),
   register: (body) => http.post('/auth/register', body),
+  verify: (body) => http.post('/auth/register/verify', body),
+  resendCode: (body) => http.post('/auth/register/resend', body),
+  forgotPassword: (body) => http.post('/auth/password/forgot', body),
+  resetPassword: (body) => http.post('/auth/password/reset', body),
   me: () => http.get('/auth/me'),
   logout: () => http.post('/auth/logout', {}),
   updateProfile: (body) => http.patch('/auth/profile', body),

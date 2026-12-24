@@ -62,8 +62,8 @@ public class ReceptionController {
     }
     @PostMapping("/patients")
     @Audited(action="REGISTER_PATIENT_AT_RECEPTION",entity="Patient")
-    public ApiResponse<?> register(@Valid @RequestBody RegisterRequest r) {
-        return ApiResponse.ok(auth.register(new RegisterRequest(r.name(),r.email(),r.password(),r.phone(),r.dob(),r.gender(),Enums.Role.PATIENT,null,null,null,null)));
+    public ApiResponse<?> register(@Valid @RequestBody PatientIntakeRequest r) {
+        return ApiResponse.ok(auth.registerAtReception(r));
     }
     public record Demographics(@NotBlank @Size(max=120) String name, @Size(max=40) String phone,
             @PastOrPresent LocalDate dob, @Size(max=500) String address, @Size(max=200) String emergencyContact) {}

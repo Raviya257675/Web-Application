@@ -17,7 +17,7 @@ const TABS = [
 ];
 
 const BLANK = {
-  name: '', email: '', password: '', role: 'ADMIN', phone: '',
+  name: '', email: '', role: 'DOCTOR', phone: '',
   departmentId: '', specialization: '', consultationFee: '', licenseNo: '',
 };
 
@@ -54,7 +54,6 @@ export default function AdminStaff({ approvals = false }) {
       await userApi.createStaff({
         name: form.name,
         email: form.email,
-        password: form.password,
         role: form.role,
         phone: form.phone || null,
         departmentId: form.role === 'DOCTOR' ? Number(form.departmentId) : null,
@@ -62,7 +61,7 @@ export default function AdminStaff({ approvals = false }) {
         consultationFee: form.role === 'DOCTOR' && form.consultationFee ? Number(form.consultationFee) : null,
         licenseNo: form.role === 'DOCTOR' ? form.licenseNo || null : null,
       });
-      toast.success('Account provisioned');
+      toast.success('Account created. A code to set a password is being emailed.');
       setCreating(false);
       setForm(BLANK);
       refetch();
@@ -105,7 +104,7 @@ export default function AdminStaff({ approvals = false }) {
 
       {loading ? <Loader label="Loading accounts…" /> : null}
       {error ? <ErrorState error={error} onRetry={refetch} /> : null}
-      {!loading && !error && users.length === 0 ? <Empty icon="shield" title="No accounts found" message="Provision a doctor or administrator to give them access." /> : null}
+      {!loading && !error && users.length === 0 ? <Empty icon="shield" title="No accounts found" message="Create a staff account to give someone access." /> : null}
 
       {!loading && !error && users.length > 0 ? (
         <div className="table-wrap">
@@ -145,14 +144,14 @@ export default function AdminStaff({ approvals = false }) {
         <h3>{reviewing?.name}</h3><p>{reviewing?.email} · {reviewing?.role}</p>
         <p>Professional registration: {reviewing?.professionalLicense || 'Not applicable'}</p>
         <p>{reviewing?.applicationNote || 'No additional application details supplied.'}</p>
-        <p>Verify this person's identity, hospital affiliation and professional credentials before granting access. Administrator approval grants full hospital administration access.</p>
+        <p>Verify this person's identity, hospital affiliation and professional credentials before granting access.</p>
         <Field label="Review note (required for rejection)"><textarea maxLength={1000} value={reviewNote} onChange={e=>setReviewNote(e.target.value)} /></Field>
       </Modal>
       <Modal
         open={creating}
         onClose={() => setCreating(false)}
         title="Provision a staff account"
-        description="Provision approved doctors, administrators, receptionists and pharmacists."
+        description="For doctors, receptionists and pharmacists. They receive an email with a code and set their own password."
         size="lg"
         footer={(
           <>
@@ -162,13 +161,11 @@ export default function AdminStaff({ approvals = false }) {
         )}
       >
         <div className="grid-2">
-          <Field label="Full name"><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Asha Menon" /></Field>
-          <Field label="Email"><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@hospital.test" /></Field>
-          <Field label="Temporary password" hint="The account holder can change it after signing in."><input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
+          <Field label="Full name"><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Dilani Gunasekara" /></Field>
+          <Field label="Email"><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" /></Field>
           <Field label="Phone"><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+94 77 000 0000" /></Field>
           <Field label="Role">
             <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              <option value="ADMIN">Administrator</option>
               <option value="DOCTOR">Doctor</option>
               <option value="RECEPTIONIST">Receptionist</option>
               <option value="PHARMACIST">Pharmacist</option>
