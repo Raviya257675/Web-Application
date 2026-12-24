@@ -37,3 +37,6 @@ backend/.env
 /backend/src/main/resources/static/
 /gateway/data/
 *.jar
+
+# Neon CLI project link (local)
+.neon
