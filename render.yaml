@@ -40,6 +40,8 @@ services:
         sync: false
       - key: APP_SEED_ENABLED
         sync: false
+      - key: APP_DEMO_PASSWORD
+        sync: false
       - key: MERIDIAN_AI_PROVIDER
         value: openai
       - key: MERIDIAN_AI_ENDPOINT

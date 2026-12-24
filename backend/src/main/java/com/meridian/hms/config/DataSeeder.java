@@ -22,7 +22,8 @@ import java.util.*;
  * Fills an empty hospital with sample data when APP_SEED_ENABLED=true.
  *
  * Everyone here is invented. Addresses use example.com, which can never receive mail, and no
- * sample account has a password, so none of them can sign in. No administrator is created.
+ * sample account has a password, so none of them can sign in unless {@link DemoAccounts} is used.
+ * No administrator is created. {@link DemoHistory} then adds the rest of a year.
  * The random seed is fixed, and dates are relative to today.
  */
 @Component
@@ -118,14 +119,14 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     /** A reason to visit, with a diagnosis and treatment that belong together. */
-    private record Case(String department, String reason, String diagnosis, String symptoms, String advice,
+    record Case(String department, String reason, String diagnosis, String symptoms, String advice,
                         int minAge, int maxAge, Gender gender, List<Rx> medicines, List<String> tests) {
         boolean fits(Patient p) {
             return p.getAge() >= minAge && p.getAge() <= maxAge && (gender == null || gender == p.getGender());
         }
     }
 
-    private record Rx(String medicine, String dosage, String frequency, int days, int quantity, String instructions) {
+    record Rx(String medicine, String dosage, String frequency, int days, int quantity, String instructions) {
     }
 
     private static PersonSpec m(String name, int age, String town, String blood, String allergy) {
@@ -192,7 +193,7 @@ public class DataSeeder implements CommandLineRunner {
         return new Rx(medicine, dosage, frequency, days, quantity, instructions);
     }
 
-    private static final List<Case> CASES = List.of(
+    static final List<Case> CASES = List.of(
             new Case("Cardiology", "High blood pressure review", "Essential hypertension", "Occasional headache, high home readings",
                     "Reduce salt and walk for 30 minutes a day.", 40, 90, null,
                     List.of(rx("Amlodipine 5mg", "5 mg", "Once daily", 30, 30, "In the morning"), rx("Losartan 50mg", "50 mg", "Once daily", 30, 30, "In the morning")), List.of("LIPID", "CREAT", "ECG")),
@@ -517,7 +518,7 @@ public class DataSeeder implements CommandLineRunner {
         return result;
     }
 
-    private static final Map<String, String[]> RESULTS = Map.ofEntries(
+    static final Map<String, String[]> RESULTS = Map.ofEntries(
             Map.entry("FBC", new String[]{"13.2", "12.8", "14.1"}), Map.entry("FBS", new String[]{"94", "128", "142"}),
             Map.entry("HBA1C", new String[]{"6.9", "7.4", "8.1"}), Map.entry("LIPID", new String[]{"118", "146", "162"}),
             Map.entry("CREAT", new String[]{"0.9", "1.0", "1.1"}), Map.entry("URIC", new String[]{"5.8", "6.6", "7.9"}),
@@ -737,7 +738,7 @@ public class DataSeeder implements CommandLineRunner {
             }
             Appointment a = visit.appointment();
             LocalDateTime written = earlier(a.getDateTime().plusMinutes(20));
-            MedicalRecord record = records.save(record(a, visit.visit(), written));
+            MedicalRecord record = records.save(record(a, visit.visit(), written, random));
 
             Prescription prescription = new Prescription();
             prescription.setMedicalRecord(record);
@@ -763,7 +764,7 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    private MedicalRecord record(Appointment a, Case visit, LocalDateTime written) {
+    static MedicalRecord record(Appointment a, Case visit, LocalDateTime written, Random random) {
         int age = a.getPatient().getAge();
         boolean child = age < 14;
         boolean fever = visit.symptoms().toLowerCase(Locale.ROOT).contains("fever");
