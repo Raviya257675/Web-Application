@@ -17,6 +17,11 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addViewController("/").setViewName("forward:/index.html");
         registry.addViewController("/login").setViewName("forward:/index.html");
         registry.addViewController("/register").setViewName("forward:/index.html");
+        registry.addViewController("/verify-email").setViewName("forward:/index.html");
+        registry.addViewController("/forgot-password").setViewName("forward:/index.html");
+        registry.addViewController("/reset-password").setViewName("forward:/index.html");
+        registry.addViewController("/support").setViewName("forward:/index.html");
+        registry.addViewController("/notifications").setViewName("forward:/index.html");
         registry.addViewController("/account").setViewName("forward:/index.html");
         registry.addViewController("/dashboard").setViewName("forward:/index.html");
         registry.addViewController("/receptionist/**").setViewName("forward:/index.html");

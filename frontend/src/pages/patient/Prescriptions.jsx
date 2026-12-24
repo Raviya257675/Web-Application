@@ -52,9 +52,9 @@ export default function PatientPrescriptions() {
                   </div>
                 ))}
               </div>
-              {prescription.advice ? <p className="muted" style={{ fontSize: 13 }}>Advice: {prescription.advice}</p> : null}
+              {prescription.advice ? <p className="muted" style={{ fontSize: 15 }}>Advice: {prescription.advice}</p> : null}
               {dispenseRecord ? (
-                <p className="muted" style={{ fontSize: 11 }}>
+                <p className="muted" style={{ fontSize: 13 }}>
                   Dispensed {date(dispenseRecord.createdAt)} by {dispenseRecord.dispensedBy} · total {dispenseRecord.totalAmount}
                 </p>
               ) : null}

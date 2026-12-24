@@ -1,45 +1,55 @@
-# Running with personal accounts
+# Running the application with your own accounts
 
-The login page has no demo buttons or displayed passwords. Choose **Create an account**, enter your patient details and your own password, confirm the password, then sign in. Registration does not sign you in automatically. Duplicate email addresses and incorrect passwords are rejected.
+Needs Java 21 or newer. Run every command from the project folder, so that the same database opens each time.
 
-Accounts are stored in the H2 database, not in the browser. Passwords are stored as BCrypt hashes, not readable passwords. With the commands below, the database is `data/meridian.mv.db` inside this project folder. It survives application and computer restarts. Do not delete the data folder. Browser storage contains the signed-in session, not your password.
+## 1. Create the administrator (once)
 
-## Run on Windows
-
-Stop any older backend and gateway terminals with Ctrl+C before starting the updated JAR.
-
-Terminal 1 (PowerShell):
+Stop any running backend with Ctrl+C, then:
 
 ```powershell
-cd "C:\Users\MSI\Downloads\Meridian_HMS_Final_Polished_Project\Meridian-HMS-SpringBoot"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\SETUP-ADMIN.ps1
+```
+
+Enter your email address and a password of at least 12 characters. The application then starts, and the administrator is saved. Nothing changes if an administrator already exists. This is the only way to create one.
+
+## 2. Normal start
+
+```powershell
 java -jar .\hospital-management-system.jar
 ```
 
-Wait for `Started HmsApplication`. Terminal 2:
+Wait for `Started HmsApplication`, then open http://localhost:8080.
+
+To fill an empty hospital with invented Sri Lankan sample data, stop the application and run this once. It backs up your database first:
 
 ```powershell
-cd "C:\Users\MSI\Downloads\Meridian_HMS_Final_Polished_Project\Meridian-HMS-SpringBoot\gateway"
-npm.cmd start
+powershell -NoProfile -ExecutionPolicy Bypass -File .\LOAD-SAMPLE-DATA.ps1
 ```
 
-Open http://localhost:5000/register. If an old page is cached, press Ctrl+F5. Sign out of any previous session before creating a new account. Use the same project directory each time so the backend opens the same database.
+## 3. Create other accounts
 
-## Hospital administrator and doctors
+1. Choose **Create an account** and fill in the form.
+2. Enter the 6-digit code. On this computer no email is sent: **the code is printed in the backend terminal**. The hosted site sends a real email.
+3. Patients can now sign in. Doctors, receptionists and pharmacists must wait until the administrator approves them in **Staff approvals**.
 
-Public registration creates patients only. Hospital administrators create staff through the Staff page. To provision your own administrator locally, stop the backend and run this in Terminal 1 from the project root:
+Create a department before a doctor registers. The doctor must publish availability before patients can book.
+
+**Forgot password?** on the sign-in page sends a code in the same way. A new password signs out every other device.
+
+## Send real email from this computer (optional)
 
 ```powershell
-$env:APP_ADMIN_EMAIL = Read-Host 'Your administrator email'
-$adminPassword = Read-Host 'Choose an administrator password (12 to 72 UTF-8 bytes)' -AsSecureString
-$env:APP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $adminPassword).Password
-try { java -jar .\hospital-management-system.jar }
-finally { Remove-Item Env:APP_ADMIN_EMAIL, Env:APP_ADMIN_PASSWORD -ErrorAction SilentlyContinue }
+$env:APP_MAIL_PROVIDER = 'brevo'
+$env:APP_MAIL_FROM = Read-Host 'Sender address verified in Brevo'
+$k = Read-Host 'Brevo API key' -AsSecureString
+$env:BREVO_API_KEY = [Net.NetworkCredential]::new('', $k).Password
+java -jar .\hospital-management-system.jar
 ```
 
-While this runs, sign in using that email and password. An existing email is never overwritten or promoted. After stopping this first run, use the normal startup command; the administrator is saved in the database.
+## Your data
 
-Automatic demo seeding is disabled by default. Existing records, including any older demo accounts, are preserved. An administrator can deactivate old demo staff accounts through Staff. These changes implement local account registration/login; email verification and password-reset email delivery are not included.
+Accounts are stored in `data/meridian.mv.db`, and passwords only as BCrypt hashes. **Never delete the `data` folder.** To back it up, stop the application and copy the folder.
 
-## Rebuilding
+## Rebuild after changing code
 
-Use JDK 21 for source builds. Java 27 is incompatible with the project's current Lombok version. Build the frontend with `npm.cmd ci` and `npm.cmd run build`, then run Maven `clean package` in `backend` and copy `backend/target/hospital-management-system.jar` over the root JAR after stopping the old app. The prebuilt JAR already includes the frontend.
+Stop the application, then run `build-from-source.bat`. It needs JDK 21 or newer and Node.js 20 or newer.

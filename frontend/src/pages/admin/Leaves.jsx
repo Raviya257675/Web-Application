@@ -58,13 +58,13 @@ export default function AdminLeaves() {
                       <Avatar name={leave.doctor?.user?.name} />
                       <div>
                         <strong>{leave.doctor?.user?.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{leave.doctor?.department?.name}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{leave.doctor?.department?.name}</span>
                       </div>
                     </div>
                   </td>
                   <td data-label="Dates">{date(leave.startDate)} → {date(leave.endDate)}</td>
                   <td data-label="Duration">{days(leave)} day{days(leave) > 1 ? 's' : ''}</td>
-                  <td data-label="Reason"><span className="muted" style={{ fontSize: 12 }}>{leave.reason}</span></td>
+                  <td data-label="Reason"><span className="muted" style={{ fontSize: 14 }}>{leave.reason}</span></td>
                   <td data-label="Status"><Badge status={leave.status.toLowerCase()} /></td>
                   <td data-label="Actions">
                     <div className="row-gap" style={{ justifyContent: 'flex-end' }}>
@@ -74,7 +74,7 @@ export default function AdminLeaves() {
                           <button type="button" className="btn btn--sm btn--danger" onClick={() => decide(leave, 'REJECTED')}>Reject</button>
                         </>
                       ) : (
-                        <span className="muted" style={{ fontSize: 11 }}>Decided {date(leave.createdAt)}</span>
+                        <span className="muted" style={{ fontSize: 13 }}>Decided {date(leave.createdAt)}</span>
                       )}
                     </div>
                   </td>

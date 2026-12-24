@@ -89,7 +89,7 @@ export default function Layout() {
     setNavSearch('');
   }, [location.pathname]);
 
-  const links = [...(NAV[role] || []), {to: `/${role.toLowerCase()}/notifications`, label:'Notifications', icon:'bell'}, {to:'/account',label:'Profile & password',icon:'shield'}];
+  const links = [...(NAV[role] || []), {to: `/${role.toLowerCase()}/notifications`, label:'Notifications', icon:'bell'}, {to:'/support',label:'Help & feedback',icon:'file'}, {to:'/account',label:'Profile & password',icon:'shield'}];
   const portal = PORTAL[role] || 'Portal';
 
   const signOut = async () => {

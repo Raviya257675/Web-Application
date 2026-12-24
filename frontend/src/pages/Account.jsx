@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { PageHead } from '../components/ui';
 
 export default function Account() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, replaceSession } = useAuth();
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone || '');
   const [passwords, setPasswords] = useState({currentPassword:'',newPassword:'',confirm:''});
@@ -16,9 +16,9 @@ export default function Account() {
     if(changePassword && passwords.newPassword !== passwords.confirm) {setError('Passwords do not match.'); return;}
     setBusy(true);
     try {
-      if(changePassword) {await authApi.changePassword(passwords); setPasswords({currentPassword:'',newPassword:'',confirm:''});}
+      if(changePassword) {const {data}=await authApi.changePassword({currentPassword:passwords.currentPassword,newPassword:passwords.newPassword}); replaceSession(data); setPasswords({currentPassword:'',newPassword:'',confirm:''});}
       else {const {data}=await authApi.updateProfile({name,phone}); updateUser(data);}
-      setMessage(changePassword ? 'Password updated. Use your new password the next time you sign in.' : 'Profile updated.');
+      setMessage(changePassword ? 'Password updated. Other devices have been signed out.' : 'Profile updated.');
     } catch(e) {setError(e.message);} finally {setBusy(false);}
   }
   return <div className="page"><PageHead eyebrow="Your account" title="Profile & password" description={`${user.email} · ${user.role.toLowerCase()}`} />

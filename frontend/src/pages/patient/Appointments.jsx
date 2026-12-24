@@ -71,7 +71,7 @@ export default function PatientAppointments() {
               <div className="appt__when">
                 <span className="appt__day">{relative(appointment.dateTime)}</span>
                 <strong>{time(appointment.dateTime)}</strong>
-                <span className="muted" style={{ fontSize: 11 }}>{date(appointment.dateTime)}</span>
+                <span className="muted" style={{ fontSize: 13 }}>{date(appointment.dateTime)}</span>
               </div>
               <div className="appt__who">
                 <h4>{appointment.doctor?.user?.name}</h4>
@@ -91,7 +91,7 @@ export default function PatientAppointments() {
                     </>
                   ) : null}
                   {record ? <Link className="btn btn--sm btn--primary" to="/patient/records">Read summary</Link> : null}
-                  {appointment.status === 'COMPLETED' && !record ? <span className="muted" style={{ fontSize: 11 }}>Summary pending</span> : null}
+                  {appointment.status === 'COMPLETED' && !record ? <span className="muted" style={{ fontSize: 13 }}>Summary pending</span> : null}
                 </div>
               </div>
             </article>

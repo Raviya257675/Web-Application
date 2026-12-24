@@ -3,6 +3,10 @@ import { http, downloadInvoicePdf } from './client';
 export const authApi = {
   login: (body) => http.post('/auth/login', body),
   register: (body) => http.post('/auth/register', body),
+  verify: (body) => http.post('/auth/register/verify', body),
+  resendCode: (body) => http.post('/auth/register/resend', body),
+  forgotPassword: (body) => http.post('/auth/password/forgot', body),
+  resetPassword: (body) => http.post('/auth/password/reset', body),
   me: () => http.get('/auth/me'),
   logout: () => http.post('/auth/logout', {}),
   updateProfile: (body) => http.patch('/auth/profile', body),
@@ -133,6 +137,12 @@ export const userApi = {
   createStaff: (body) => http.post('/users/staff', body),
   review: (id, approve, note) => http.patch(`/users/${id}/review`, { approve, note }),
   setStatus: (id, active) => http.patch(`/users/${id}/status`, { active }),
+};
+
+export const feedbackApi = {
+  list: (everyone) => http.get(everyone ? '/feedback' : '/feedback/mine'),
+  create: (body) => http.post('/feedback', body),
+  setStatus: (id, status) => http.patch(`/feedback/${id}`, { status }),
 };
 
 export const notificationApi = {

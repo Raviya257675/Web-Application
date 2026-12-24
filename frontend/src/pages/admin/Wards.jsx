@@ -262,11 +262,11 @@ export default function AdminWards() {
                       <tr key={admission.id}>
                         <td data-label="Patient">
                           <strong>{admission.patient?.user?.name}</strong>
-                          <span className="muted" style={{ display: 'block', fontSize: 11 }}>{admission.diagnosis}</span>
+                          <span className="muted" style={{ display: 'block', fontSize: 13 }}>{admission.diagnosis}</span>
                         </td>
                         <td data-label="Bed">
                           {admission.bed?.ward?.name}
-                          <span className="muted" style={{ display: 'block', fontSize: 11 }}>Bed {admission.bed?.code} · {money(admission.dailyCharge)}/night</span>
+                          <span className="muted" style={{ display: 'block', fontSize: 13 }}>Bed {admission.bed?.code} · {money(admission.dailyCharge)}/night</span>
                         </td>
                         <td data-label="Consultant">{admission.doctor?.user?.name}</td>
                         <td data-label="Admitted">{dateTime(admission.admittedAt)}</td>
@@ -277,7 +277,7 @@ export default function AdminWards() {
                             {admission.status === 'ADMITTED' ? (
                               <button type="button" className="btn btn--sm btn--primary" onClick={() => { setDischargeFor(admission); setDischargeNotes(''); }}>Discharge</button>
                             ) : (
-                              <span className="muted" style={{ fontSize: 11 }}>Closed</span>
+                              <span className="muted" style={{ fontSize: 13 }}>Closed</span>
                             )}
                           </div>
                         </td>
@@ -381,7 +381,7 @@ export default function AdminWards() {
               <div className="detail"><span>Consultant</span><strong>{dischargeFor.doctor?.user?.name}</strong></div>
             </div>
             <Field label="Discharge summary"><textarea rows={3} value={dischargeNotes} onChange={(e) => setDischargeNotes(e.target.value)} placeholder="Condition on discharge, medication changes, follow-up…" /></Field>
-            <p className="muted" style={{ fontSize: 12 }}>
+            <p className="muted" style={{ fontSize: 14 }}>
               Discharging frees the bed and generates the room + consultant invoice automatically.
             </p>
           </>

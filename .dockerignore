@@ -1,0 +1,14 @@
+.git
+.github
+.vscode
+.tools
+**/node_modules
+**/target
+**/data
+**/.env*
+**/*.log
+**/*.jar
+**/*.mv.db
+backups
+docs
+backend/src/main/resources/static

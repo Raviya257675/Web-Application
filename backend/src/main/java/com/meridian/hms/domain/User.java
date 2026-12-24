@@ -18,6 +18,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class User extends BaseEntity {
 
+    /** Matches no password. The owner sets a real one with a code sent to their email address. */
+    public static final String NO_PASSWORD = "!";
+
     @Column(nullable = false)
     private String name;
 
@@ -54,6 +57,12 @@ public class User extends BaseEntity {
     @com.fasterxml.jackson.annotation.JsonIgnore
     private String reviewedBy;
     private java.time.LocalDateTime reviewedAt;
+
+    /** Raised when the password changes, which ends every session issued before it. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(nullable = false)
+    @org.hibernate.annotations.ColumnDefault("0")
+    private int tokenVersion;
 
     public User(String name, String email, String passwordHash, Role role, String phone) {
         this.name = name;

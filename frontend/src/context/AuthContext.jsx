@@ -60,6 +60,13 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  /** A password change ends old sessions, including this one, so store the new tokens. */
+  const replaceSession = useCallback((data) => {
+    const next = { user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken };
+    writeSession(next);
+    setSession(next);
+  }, []);
+
   const updateUser = useCallback((user) => {
     const stored = readSession();
     if (!stored) return;
@@ -77,7 +84,8 @@ export function AuthProvider({ children }) {
     register,
     logout,
     updateUser,
-  }), [session, loading, login, register, logout, updateUser]);
+    replaceSession,
+  }), [session, loading, login, register, logout, updateUser, replaceSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

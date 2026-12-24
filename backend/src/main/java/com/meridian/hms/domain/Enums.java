@@ -28,5 +28,9 @@ public final class Enums {
 
     public enum LeaveStatus {PENDING, APPROVED, REJECTED}
 
+    public enum FeedbackCategory {GENERAL, APPOINTMENT, BILLING, TECHNICAL, SUGGESTION}
+
+    public enum FeedbackStatus {OPEN, IN_PROGRESS, RESOLVED}
+
     public enum Gender {MALE, FEMALE, OTHER}
 }

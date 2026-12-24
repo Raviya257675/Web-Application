@@ -129,15 +129,15 @@ export default function AdminAppointments() {
                 <tr key={appointment.id}>
                   <td data-label="Patient">
                     <strong>{appointment.patient?.user?.name}</strong>
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{appointment.reason || 'No reason recorded'}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{appointment.reason || 'No reason recorded'}</span>
                   </td>
                   <td data-label="Consultant">
                     {appointment.doctor?.user?.name}
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{appointment.doctor?.department?.name}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{appointment.doctor?.department?.name}</span>
                   </td>
                   <td data-label="Schedule">
                     {date(appointment.dateTime)}
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{time(appointment.dateTime)} · {appointment.durationMinutes} min</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{time(appointment.dateTime)} · {appointment.durationMinutes} min</span>
                   </td>
                   <td data-label="Token">#{appointment.tokenNumber ?? '—'}</td>
                   <td data-label="Status"><Badge status={appointment.status.toLowerCase()} /></td>

@@ -24,7 +24,8 @@ export function setUnauthorizedHandler(fn) {
 const client = axios.create({
   baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 30000,
+  // A sleeping free host can need about a minute to wake up.
+  timeout: 90000,
 });
 
 client.interceptors.request.use((config) => {
@@ -51,7 +52,8 @@ client.interceptors.response.use(
     const status = error.response?.status;
     const code = error.response?.data?.error?.code;
 
-    const isPublicAuth = ['/auth/login', '/auth/register', '/auth/refresh'].includes(original.url);
+    const isPublicAuth = ['/auth/login', '/auth/register', '/auth/register/verify', '/auth/register/resend',
+      '/auth/password/forgot', '/auth/password/reset', '/auth/refresh'].includes(original.url);
     if (!isPublicAuth && status === 401 && !original._retry && code !== 'REFRESH_INVALID' && readSession()?.refreshToken) {
       original._retry = true;
       try {
@@ -66,7 +68,8 @@ client.interceptors.response.use(
     }
 
     const apiError = error.response?.data?.error;
-    const normalised = new Error(apiError?.message || error.message || 'Request failed');
+    const normalised = new Error(apiError?.message || (error.response ? 'The server had a problem. Please try again.'
+      : 'The hospital server is not answering. It may be waking up, so please wait a minute and try again.'));
     normalised.code = apiError?.code;
     normalised.details = apiError?.details;
     normalised.status = status;

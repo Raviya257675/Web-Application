@@ -28,9 +28,9 @@ public final class Requests {
     // ------------------------------------------------------------------ auth
     public record RegisterRequest(
             @NotBlank @Size(max = 120) String name,
-            @NotBlank @Email String email,
+            @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(min = 8, max = 72) String password,
-            String phone,
+            @Size(max = 40) String phone,
             LocalDate dob,
             Gender gender,
             Role role,
@@ -38,6 +38,29 @@ public final class Requests {
             @Size(max = 1000) String applicationNote,
             Long departmentId,
             @Size(max = 120) String specialization) {
+    }
+
+    public record VerifyRegistrationRequest(@NotBlank @Size(max = 36) String registrationId,
+                                            @NotBlank @Size(max = 12) String code) {
+    }
+
+    public record ResendRequest(@NotBlank @Size(max = 36) String registrationId) {
+    }
+
+    public record ForgotPasswordRequest(@NotBlank @Email @Size(max = 255) String email) {
+    }
+
+    public record ResetPasswordRequest(@NotBlank @Email @Size(max = 255) String email,
+                                       @NotBlank @Size(max = 12) String code,
+                                       @NotBlank @Size(min = 8, max = 72) String newPassword) {
+    }
+
+    /** Reception registers a patient without choosing a password; the patient sets it by email. */
+    public record PatientIntakeRequest(@NotBlank @Size(max = 120) String name,
+                                       @NotBlank @Email @Size(max = 255) String email,
+                                       @Size(max = 40) String phone,
+                                       LocalDate dob,
+                                       Gender gender) {
     }
 
     public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
@@ -58,7 +81,6 @@ public final class Requests {
     public record StaffRequest(
             @NotBlank String name,
             @NotBlank @Email String email,
-            @NotBlank @Size(min = 8, max = 72) String password,
             @NotNull Role role,
             String phone,
             String specialization,

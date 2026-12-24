@@ -25,6 +25,11 @@ public final class Dtos {
         }
     }
 
+    /** Returned by sign-up. No account exists until the emailed code is confirmed. */
+    public record PendingRegistrationDto(String registrationId, String email, LocalDateTime expiresAt,
+                                         int resendAfterSeconds) {
+    }
+
     public record AuthResponse(UserDto user, String accessToken, String refreshToken) {
     }
 

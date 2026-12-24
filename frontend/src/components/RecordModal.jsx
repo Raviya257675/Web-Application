@@ -134,7 +134,7 @@ export default function RecordModal({ open, appointment, onClose, onSaved }) {
       <div className="row-end" style={{ borderTop: 0, paddingTop: 0 }}>
         <div>
           <h4>Prescription</h4>
-          <p className="muted" style={{ fontSize: 12 }}>Only items with a medicine name are saved.</p>
+          <p className="muted" style={{ fontSize: 14 }}>Only items with a medicine name are saved.</p>
         </div>
         <button type="button" className="btn btn--sm" onClick={() => setItems([...items, { ...EMPTY_ITEM }])}>
           <Icon name="plus" size={13} /> Add medicine

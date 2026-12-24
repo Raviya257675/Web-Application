@@ -7,6 +7,9 @@ import { useAuth } from './context/AuthContext.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import VerifyEmail from './pages/VerifyEmail.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 import AdminDashboard from './pages/admin/Dashboard.jsx';
@@ -41,6 +44,7 @@ import PatientAdmissions from './pages/patient/Admissions.jsx';
 
 import Notifications from './pages/Notifications.jsx';
 import Reception from './pages/reception/Reception.jsx';
+import Support from './pages/Support.jsx';
 import Account from './pages/Account.jsx';
 
 function HomeRedirect() {
@@ -56,6 +60,9 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/dashboard" element={<HomeRedirect />} />
 
       <Route element={<ProtectedRoute />}>
@@ -75,6 +82,7 @@ export default function App() {
             <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
+        <Route path="/support" element={<DashboardLayout />}><Route index element={<Support />} /></Route>
         <Route path="/account" element={<DashboardLayout />}><Route index element={<Account />} /></Route>
         <Route element={<RoleRoute allowed={['ADMIN']} />}>
           <Route path="/admin" element={<DashboardLayout />}>

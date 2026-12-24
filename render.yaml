@@ -1,0 +1,52 @@
+# Render Blueprint. Render asks for each "sync: false" value; none belong in Git.
+services:
+  - type: web
+    name: meridian-hms
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/public/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: MERIDIAN_JWT_SECRET
+        generateValue: true
+      - key: APP_CORS_ORIGINS
+        sync: false
+      - key: APP_CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: APP_MAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: APP_MAIL_FROM
+        sync: false
+      - key: APP_MAIL_FROM_NAME
+        value: Meridian Hospital
+      - key: APP_MAIL_DAILY_LIMIT
+        value: "200"
+      - key: APP_ADMIN_EMAIL
+        sync: false
+      - key: APP_ADMIN_PASSWORD
+        sync: false
+      - key: APP_SEED_ENABLED
+        sync: false
+      - key: MERIDIAN_AI_PROVIDER
+        value: openai
+      - key: MERIDIAN_AI_ENDPOINT
+        value: https://api.groq.com/openai/v1/responses
+      - key: MERIDIAN_AI_MODEL
+        value: openai/gpt-oss-20b
+      - key: MERIDIAN_AI_LABEL
+        value: Groq
+      - key: OPENAI_API_KEY
+        sync: false
