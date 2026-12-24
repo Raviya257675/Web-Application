@@ -2,7 +2,7 @@
 
 > **Start here**
 > - Run it on this computer: [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md)
-> - Put it online for free: [docs/build/05_MANUAL_STEPS.md](docs/build/05_MANUAL_STEPS.md)
+> - Put it online for free: [docs/HOSTING.md](docs/HOSTING.md)
 > - There are five roles: Administrator, Doctor, Patient, Receptionist and Pharmacist. Every new account must confirm its email address, staff also need the administrator's approval, and there is only one administrator.
 
 A complete hospital management system with three role-specific portals on one API:
@@ -509,7 +509,7 @@ cd gateway && npm test
 cd frontend && npm run build
 ```
 
-Set `TEST_DB_URL` and the `SPRING_DATASOURCE_*` variables to run the backend tests on PostgreSQL, as the CI workflow does. `scripts/check-isolated-workflows.py` drives a disposable server through registration, approval, booking, records, billing, pharmacy, laboratory, wards, feedback and password reset. Results are recorded in [docs/build/04_ACCEPTANCE_TESTS.md](docs/build/04_ACCEPTANCE_TESTS.md).
+Set `TEST_DB_URL` and the `SPRING_DATASOURCE_*` variables to run the backend tests on PostgreSQL, as the CI workflow does. `scripts/check-isolated-workflows.py` drives a disposable server through registration, approval, booking, records, billing, pharmacy, laboratory, wards, feedback and password reset.
 
 ---
 
