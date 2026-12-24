@@ -43,7 +43,7 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  ['Register or sign in', 'Choose Patient, Doctor, Administrator, Receptionist or Pharmacist. Staff applications are approved by hospital administration.'],
+  ['Register or sign in', 'Choose Patient, Doctor, Receptionist or Pharmacist. The hospital reviews every staff application.'],
   ['Book or run the clinic', 'Patients pick a real free slot; doctors see a token-ordered day sheet and complete visits in one click.'],
   ['Everything follows', 'Completing a visit unlocks the clinical record, generates the invoice and notifies the patient.'],
 ];
@@ -146,7 +146,7 @@ export default function Landing() {
       <section className="lp-section" id="roles">
         <div className="lp-section__inner">
           <div className="lp-section__head">
-            <span className="lp-eyebrow">One hospital · five workspaces</span>
+            <span className="lp-eyebrow">One hospital · four workspaces</span>
             <h2>Everyone sees exactly their part of the hospital</h2>
           </div>
           <div className="lp-role-grid">
@@ -168,16 +168,6 @@ export default function Landing() {
                 <li>Day sheet scoped to the signed-in consultant</li>
                 <li>Diagnosis, vitals, follow-up and prescriptions</li>
                 <li>Order lab tests and review results</li>
-              </ul>
-            </article>
-            <article className="lp-role">
-              <span className="lp-role__tag">Administration</span>
-              <h3>Run the hospital</h3>
-              <p>Departments, staff accounts, rosters, revenue, pharmacy stock, laboratory workload and bed occupancy.</p>
-              <ul className="lp-list">
-                <li>Review staff applications and manage five roles</li>
-                <li>Pharmacy and laboratory operations</li>
-                <li>Audit trail for every sensitive action</li>
               </ul>
             </article>
             <article className="lp-role"><span className="lp-role__tag">Receptionists</span><h3>Welcome and coordinate</h3><p>Register patients, book and reschedule visits, check in arrivals, and record counter payments.</p><ul className="lp-list"><li>Appointment queue and arrival tracking</li><li>Patient contact details and bed availability</li><li>Payment history and PDF receipts</li></ul></article>

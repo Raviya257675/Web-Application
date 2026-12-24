@@ -56,7 +56,7 @@ Rebuild the PDF after editing the DOCX, or edit the DOCX and export again.
 
 - [ ] `java -jar hospital-management-system.jar` starts cleanly on a machine with Java 21+.
 - [ ] Fresh start seeds the demo hospital (log shows `Seed complete`).
-- [ ] All three demo logins work: `admin@`, `doctor@`, `patient@hospital.test` / `Password123!`.
+- [ ] The administrator, an approved doctor and a patient can each sign in with their own account.
 - [ ] Report PDF is **≤ 10 pages** and opens correctly.
 - [ ] Video is **≤ 5 minutes**, camera visible, audio clear, index number stated.
 - [ ] GitHub repository opens in a private/incognito window.

@@ -11,5 +11,5 @@ fi
 java -jar hospital-management-system.jar &
 java_pid=$!
 trap 'kill "$java_pid" 2>/dev/null || true' EXIT INT TERM
-echo 'Open http://localhost:5000 (Feedback & Support: http://localhost:5000/support)'
+echo 'Open http://localhost:5000'
 (cd gateway && npm start)

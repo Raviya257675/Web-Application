@@ -96,7 +96,7 @@ export default function AdminDashboard() {
           </div>
           <div>
             <strong style={{ fontSize: 26, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{money(revenue.collected)}</strong>
-            <span className="muted" style={{ display: 'block', fontSize: 12 }}>collected of {money(revenue.billed)} billed</span>
+            <span className="muted" style={{ display: 'block', fontSize: 14 }}>collected of {money(revenue.billed)} billed</span>
           </div>
           <Progress
             value={Number(revenue.collected || 0)}
@@ -142,8 +142,8 @@ export default function AdminDashboard() {
                   {recent.map((appointment) => (
                     <tr key={appointment.id}>
                       <td><strong>{appointment.patient?.user?.name}</strong></td>
-                      <td>{appointment.doctor?.user?.name}<span className="muted" style={{ display: 'block', fontSize: 11 }}>{appointment.doctor?.specialization}</span></td>
-                      <td>{date(appointment.dateTime)}<span className="muted" style={{ display: 'block', fontSize: 11 }}>{time(appointment.dateTime)}</span></td>
+                      <td>{appointment.doctor?.user?.name}<span className="muted" style={{ display: 'block', fontSize: 13 }}>{appointment.doctor?.specialization}</span></td>
+                      <td>{date(appointment.dateTime)}<span className="muted" style={{ display: 'block', fontSize: 13 }}>{time(appointment.dateTime)}</span></td>
                       <td><Badge status={appointment.status.toLowerCase()} /></td>
                     </tr>
                   ))}
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
                     <strong>{admission.patient?.user?.name}</strong>
                     <span>{admission.bed?.ward?.name} · {admission.bed?.code} · {admission.doctor?.user?.name}</span>
                   </div>
-                  <span className="muted" style={{ fontSize: 11 }}>{date(admission.admittedAt)}</span>
+                  <span className="muted" style={{ fontSize: 13 }}>{date(admission.admittedAt)}</span>
                 </div>
               ))}
             </div>

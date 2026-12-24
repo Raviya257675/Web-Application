@@ -4,7 +4,6 @@ import com.meridian.hms.domain.AuditLog;
 import com.meridian.hms.domain.BaseEntity;
 import com.meridian.hms.repository.AuditLogRepository;
 import com.meridian.hms.security.AuthUser;
-import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -80,9 +79,7 @@ public class AuditAspect {
 
     private String clientIp() {
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
-            HttpServletRequest request = attributes.getRequest();
-            String forwarded = request.getHeader("X-Forwarded-For");
-            return forwarded != null ? forwarded.split(",")[0].trim() : request.getRemoteAddr();
+            return attributes.getRequest().getRemoteAddr();
         }
         return null;
     }

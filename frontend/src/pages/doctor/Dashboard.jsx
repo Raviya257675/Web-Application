@@ -126,9 +126,9 @@ export default function DoctorDashboard() {
                   <span>{relative(next.dateTime)}</span>
                   <span className="appt__token">Token #{next.tokenNumber}</span>
                 </div>
-                <h3 style={{ fontSize: 20 }}>{next.patient?.user?.name}</h3>
+                <h3 style={{ fontSize: 22 }}>{next.patient?.user?.name}</h3>
                 <p className="muted">{dateTime(next.dateTime)}</p>
-                <p className="muted" style={{ fontSize: 13 }}>{next.reason}</p>
+                <p className="muted" style={{ fontSize: 15 }}>{next.reason}</p>
                 <Link className="btn btn--sm" to={`/doctor/patients/${next.patient?.id}`}>Open patient chart</Link>
               </>
             ) : (

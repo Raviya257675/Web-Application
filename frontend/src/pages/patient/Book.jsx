@@ -138,8 +138,8 @@ export default function BookAppointment() {
                     </span>
                   </span>
                   <span style={{ textAlign: 'right', flex: 'none' }}>
-                    <strong style={{ fontSize: 13 }}>{money(item.consultationFee)}</strong>
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{item.experienceYears ?? 0} yrs</span>
+                    <strong style={{ fontSize: 15 }}>{money(item.consultationFee)}</strong>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{item.experienceYears ?? 0} yrs</span>
                   </span>
                 </button>
               ))}
@@ -198,7 +198,7 @@ export default function BookAppointment() {
             <button type="button" className="btn btn--primary btn--block" onClick={book} disabled={busy || !slot}>
               {busy ? 'Confirming…' : 'Confirm appointment'}
             </button>
-            <p className="muted" style={{ fontSize: 11 }}>Free cancellation up to 2 hours before. The API re-checks conflicts on confirmation.</p>
+            <p className="muted" style={{ fontSize: 13 }}>Free cancellation up to 2 hours before. The API re-checks conflicts on confirmation.</p>
           </section>
         </aside>
       </div>

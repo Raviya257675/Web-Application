@@ -28,22 +28,28 @@ public class JwtService {
     }
 
     public String generateAccessToken(Long userId, String role) {
+        return generateAccessToken(userId, role, 0);
+    }
+
+    public String generateAccessToken(Long userId, String role, int version) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("role", role)
                 .claim("type", "access")
+                .claim("ver", version)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(accessMinutes, ChronoUnit.MINUTES)))
                 .signWith(key)
                 .compact();
     }
 
-    public String generateRefreshToken(Long userId) {
+    public String generateRefreshToken(Long userId, int version) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("type", "refresh")
+                .claim("ver", version)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(refreshDays, ChronoUnit.DAYS)))
                 .signWith(key)
@@ -64,5 +70,11 @@ public class JwtService {
 
     public boolean isRefreshToken(Claims claims) {
         return "refresh".equals(claims.get("type", String.class));
+    }
+
+    /** Tokens issued before versions existed count as version 0. */
+    public int version(Claims claims) {
+        Integer version = claims.get("ver", Integer.class);
+        return version == null ? 0 : version;
     }
 }

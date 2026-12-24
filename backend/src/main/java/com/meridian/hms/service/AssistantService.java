@@ -31,12 +31,21 @@ public class AssistantService {
             knowledge = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
+    /** Only the administrator hears about the administrator's workspace. */
+    private String knowledgeFor(String role) {
+        if ("ROLE_ADMIN".equals(role)) return knowledge;
+        return knowledge.lines().filter(line -> !line.startsWith("Administrators:")).collect(java.util.stream.Collectors.joining("\n"))
+                + "\nThis user is not hospital management. Do not describe management sign-in, accounts or tools; say hospital management handles it.";
+    }
     public boolean configured() { return provider.equals("ollama") || (provider.equals("openai") && !key.isBlank()); }
     public String provider() { return provider; }
+    /** Named in the chat window, so people know which company receives their messages. */
+    @Value("${app.assistant.label:}") private String label = "";
+    public String label() { return !label.isBlank() ? label : provider.equals("openai") ? "OpenAI" : "this server"; }
     public record Turn(String role, String content) {}
 
     public String answer(List<Turn> history, String role) {
-        if (!configured()) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NOT_CONFIGURED", "AI chat is not connected yet. You can use the quick guides below. The site administrator needs to configure the AI provider.");
+        if (!configured()) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NOT_CONFIGURED", "AI chat is not connected yet. You can use the quick guides below. Hospital support needs to configure the AI provider.");
         if (!slots.tryAcquire()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_BUSY", "The assistant is busy. Please try again in a moment.");
         try {
             String instructions = """
@@ -63,7 +72,7 @@ public class AssistantService {
                 Use simple plain text without Markdown bold markers or headings. Keep replies under 120 words.
                 """.formatted(provider.equals("ollama")
                         ? "Reply in clear, simple English, even when the question is in Sinhala or romanized Sinhala (Singlish). Do not imitate Singlish spelling."
-                        : "Respond in the user's language, including Sinhala or romanized Sinhala (Singlish).", role, knowledge);
+                        : "Respond in the user's language, including Sinhala or romanized Sinhala (Singlish).", role, knowledgeFor(role));
             Map<String, Object> body;
             if (provider.equals("ollama")) {
                 List<Map<String, String>> messages = new ArrayList<>();
@@ -93,7 +102,7 @@ public class AssistantService {
         } catch (HttpTimeoutException e) {
             throw new ApiException(HttpStatus.GATEWAY_TIMEOUT, "AI_TIMEOUT", "The AI provider took too long to respond. Please retry shortly.");
         } catch (javax.net.ssl.SSLException e) {
-            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_TLS", "Java could not verify the AI provider's HTTPS connection. Ask the administrator to check Java certificates or the network proxy.");
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_TLS", "Java could not verify the AI provider's HTTPS connection. Ask hospital support to check Java certificates or the network proxy.");
         } catch (java.io.IOException e) {
             if (provider.equals("ollama")) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_OFFLINE", "Local AI is not running. Start START-LOCAL-AI.ps1 on the server PC, then retry. No API key or payment is needed.");
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NETWORK", "The backend could not reach the AI provider. Check the server's internet connection, DNS and proxy settings.");
@@ -109,16 +118,16 @@ public class AssistantService {
         String code = "";
         try { code = mapper.readTree(body).path("error").path("code").asText(); } catch (Exception ignored) { }
         // Never return provider messages: they can contain fragments of a rejected credential.
-        if (status == 401) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_KEY_INVALID", "OpenAI rejected the API key. Ask the administrator to enter a valid API key and restart the AI backend.");
+        if (status == 401) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_KEY_INVALID", "OpenAI rejected the API key. Ask hospital support to enter a valid API key and restart the AI backend.");
         if (status == 429 && (code.equals("insufficient_quota") || code.equals("billing_hard_limit_reached")))
-            return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_QUOTA", "OpenAI API credits or the project spending limit are exhausted. The administrator must check API billing and project limits. A ChatGPT subscription does not provide API credits.");
+            return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_QUOTA", "OpenAI API credits or the project spending limit are exhausted. Hospital support must check API billing and project limits. A ChatGPT subscription does not provide API credits.");
         if (status == 429) return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_LIMIT", "The AI provider is rate limiting requests. Please wait and try again.");
-        if (status == 403) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_ACCESS", "The AI provider denied access. Ask the administrator to check API key permissions, project model access and regional availability.");
-        if (status == 404) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_MODEL", "The configured AI model or endpoint is unavailable to this API project. Ask the administrator to check the model setting.");
-        if (status == 400 || status == 422) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_REQUEST", "The AI provider rejected the request format or model settings. Ask the administrator to run the AI connection check.");
+        if (status == 403) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_ACCESS", "The AI provider denied access. Ask hospital support to check API key permissions, project model access and regional availability.");
+        if (status == 404) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_MODEL", "The configured AI model or endpoint is unavailable to this API project. Ask hospital support to check the model setting.");
+        if (status == 400 || status == 422) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_REQUEST", "The AI provider rejected the request format or model settings. Ask hospital support to run the AI connection check.");
         return unavailable();
     }
     private ApiException unavailable() {
-        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE", "The AI service could not reply. Please try again, or use the quick guides. If this continues, ask the site administrator to check the AI connection.");
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE", "The AI service could not reply. Please try again, or use the quick guides. If this continues, ask hospital support to check the AI connection.");
     }
 }

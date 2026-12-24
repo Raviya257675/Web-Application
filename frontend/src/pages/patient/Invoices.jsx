@@ -102,14 +102,14 @@ export default function PatientInvoices() {
                 <div className="detail"><span>Items</span><strong>{(invoice.items || []).length}</strong></div>
               </div>
               {(invoice.items || []).length ? (
-                <ul className="rx__list" style={{ fontSize: 13 }}>
+                <ul className="rx__list" style={{ fontSize: 15 }}>
                   {invoice.items.map((item) => (
                     <li key={item.description}>{item.description} ×{item.quantity} — <Money value={item.amount} /></li>
                   ))}
                 </ul>
               ) : null}
               <div className="row-end">
-                <span className="muted" style={{ fontSize: 11 }}>Tax {money(invoice.taxAmount)} · discount {money(invoice.discount)}</span>
+                <span className="muted" style={{ fontSize: 13 }}>Tax {money(invoice.taxAmount)} · discount {money(invoice.discount)}</span>
                 <div className="row-gap">
                   <button type="button" className="btn btn--sm" onClick={() => download(invoice)}><Icon name="download" size={14} /> PDF</button>
                   {balance > 0 && invoice.status !== 'VOID' ? (

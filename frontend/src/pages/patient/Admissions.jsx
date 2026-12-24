@@ -59,7 +59,7 @@ export default function PatientAdmissions() {
               {admission.notes ? <p className="record__notes">{admission.notes}</p> : null}
               {invoice ? (
                 <div className="row-end">
-                  <span className="muted" style={{ fontSize: 12 }}>Total {money(invoice.totalAmount)} · balance {money(Number(invoice.totalAmount) - Number(invoice.amountPaid))}</span>
+                  <span className="muted" style={{ fontSize: 14 }}>Total {money(invoice.totalAmount)} · balance {money(Number(invoice.totalAmount) - Number(invoice.amountPaid))}</span>
                   <div className="row-gap">
                     <button type="button" className="btn btn--sm" onClick={() => download(invoice)}><Icon name="download" size={14} /> Invoice PDF</button>
                     <a className="btn btn--sm btn--primary" href="/patient/invoices">Pay invoice</a>

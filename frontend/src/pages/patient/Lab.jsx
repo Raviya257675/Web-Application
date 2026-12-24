@@ -66,16 +66,16 @@ export default function PatientLab() {
                 </div>
                 <div className="lab-result">
                   <div>
-                    <span className="muted" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Result</span>
-                    <div className="lab-result__value">{order.resultValue} <span style={{ fontSize: 14, fontWeight: 500 }}>{order.resultUnit || ''}</span></div>
+                    <span className="muted" style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Result</span>
+                    <div className="lab-result__value">{order.resultValue} <span style={{ fontSize: 16, fontWeight: 500 }}>{order.resultUnit || ''}</span></div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <span className="muted" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Reference</span>
+                    <span className="muted" style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Reference</span>
                     <div className="lab-result__range">{order.referenceRange || '—'}</div>
                   </div>
                 </div>
                 {order.remarks ? <p className="record__notes">{order.remarks}</p> : null}
-                <p className="muted" style={{ fontSize: 11 }}>Ordered by {order.doctor?.user?.name} · technician {order.technician || '—'}</p>
+                <p className="muted" style={{ fontSize: 13 }}>Ordered by {order.doctor?.user?.name} · technician {order.technician || '—'}</p>
               </article>
             ))}
           </div>

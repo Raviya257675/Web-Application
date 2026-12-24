@@ -84,7 +84,7 @@ export default function DoctorLabOrders() {
                   <td data-label="Patient"><strong>{order.patient?.user?.name}</strong></td>
                   <td data-label="Test">
                     {order.test?.name}
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{order.test?.code} · {order.test?.sampleType}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{order.test?.code} · {order.test?.sampleType}</span>
                   </td>
                   <td data-label="Priority"><Badge tone={order.priority === 'URGENT' ? 'danger' : 'muted'}>{order.priority}</Badge></td>
                   <td data-label="Ordered">{relative(order.orderedAt)}</td>
@@ -96,7 +96,7 @@ export default function DoctorLabOrders() {
                   <td data-label="Status"><Badge status={order.status.toLowerCase()} /></td>
                   <td data-label="Actions">
                     <div className="row-gap" style={{ justifyContent: 'flex-end' }}>
-                      {order.status === 'COMPLETED' ? <button type="button" className="btn btn--sm" onClick={() => setDetail(order)}>View result</button> : <span className="muted" style={{ fontSize: 11 }}>Awaiting lab</span>}
+                      {order.status === 'COMPLETED' ? <button type="button" className="btn btn--sm" onClick={() => setDetail(order)}>View result</button> : <span className="muted" style={{ fontSize: 13 }}>Awaiting lab</span>}
                     </div>
                   </td>
                 </tr>
@@ -149,11 +149,11 @@ export default function DoctorLabOrders() {
           <>
             <div className="lab-result">
               <div>
-                <span className="muted" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Result</span>
-                <div className="lab-result__value">{detail.resultValue} <span style={{ fontSize: 14, fontWeight: 500 }}>{detail.resultUnit || ''}</span></div>
+                <span className="muted" style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Result</span>
+                <div className="lab-result__value">{detail.resultValue} <span style={{ fontSize: 16, fontWeight: 500 }}>{detail.resultUnit || ''}</span></div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span className="muted" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Reference</span>
+                <span className="muted" style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Reference</span>
                 <div className="lab-result__range">{detail.referenceRange || '—'}</div>
               </div>
             </div>

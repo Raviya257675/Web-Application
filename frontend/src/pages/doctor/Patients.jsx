@@ -50,7 +50,7 @@ export default function DoctorPatients() {
               <div className="detail"><span>Allergies</span><strong>{patient.allergies || 'None recorded'}</strong></div>
             </div>
             <div className="row-end">
-              <span className="muted" style={{ fontSize: 12 }}>Ownership is enforced on every chart request.</span>
+              <span className="muted" style={{ fontSize: 14 }}>Ownership is enforced on every chart request.</span>
               <Link className="btn btn--sm btn--primary" to={`/doctor/patients/${patient.id}`}>Open chart</Link>
             </div>
           </article>

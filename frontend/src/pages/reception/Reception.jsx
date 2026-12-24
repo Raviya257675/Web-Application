@@ -37,18 +37,18 @@ export default function Reception({section='today'}) {
     setFormError('');setModal({kind,row});setPatientSearch('');
     if(kind==='book'||kind==='reschedule') setForm({patientId:row.patientId||'',doctorId:row.doctorId||'',date:todayIso(),dateTime:'',reason:'',durationMinutes:30});
     else if(kind==='pay') setForm({amount:(Number(row.totalAmount)-Number(row.amountPaid)).toFixed(2),method:'CASH',reference:''});
-    else setForm({name:row.name||'',email:row.email||'',phone:row.phone||'',password:'',dob:row.dob||'',gender:row.gender||'FEMALE',address:row.address||'',emergencyContact:row.emergencyContact||''});
+    else setForm({name:row.name||'',email:row.email||'',phone:row.phone||'',dob:row.dob||'',gender:row.gender||'FEMALE',address:row.address||'',emergencyContact:row.emergencyContact||''});
   }
   async function save(e) {
     e.preventDefault();setBusy(true);setFormError('');
     try {
       const {kind,row}=modal;
-      if(kind==='patient-new') await http.post('/reception/patients',{...form,dob:form.dob||null,role:'PATIENT'});
+      if(kind==='patient-new') await http.post('/reception/patients',{name:form.name,email:form.email,phone:form.phone||null,dob:form.dob||null,gender:form.gender});
       if(kind==='patient-edit') await http.patch(`/reception/patients/${row.id}`,{name:form.name,phone:form.phone,dob:form.dob||null,address:form.address,emergencyContact:form.emergencyContact});
       if(kind==='book') await http.post('/reception/appointments',{patientId:Number(form.patientId),doctorId:Number(form.doctorId),dateTime:form.dateTime,durationMinutes:Number(form.durationMinutes),reason:form.reason});
       if(kind==='reschedule') await http.patch(`/reception/appointments/${row.id}/reschedule`,{dateTime:form.dateTime,durationMinutes:Number(form.durationMinutes)});
       if(kind==='pay') await http.post(`/reception/billing/${row.id}/pay`,{amount:Number(form.amount),method:form.method,reference:form.reference});
-      toast.success(kind==='patient-new'?'Patient registered. Give the patient their account details privately.':'Saved successfully');setModal(null);refresh();
+      toast.success(kind==='patient-new'?'Patient registered. A code to set a password is being emailed.':'Saved successfully');setModal(null);refresh();
     } catch(e) {setFormError(e.message);} finally {setBusy(false);}
   }
   async function action(row, action) {
@@ -83,7 +83,7 @@ export default function Reception({section='today'}) {
       {modal?.kind==='history'?<div className="stack">{(modal.row.payments||[]).map((p,i)=><div key={i} className="card"><strong>{money(p.amount)} · {p.method}</strong><p>{dateTime(p.paidAt)} · Recorded by {p.receivedBy}</p><p>{p.reference||'No reference'}</p></div>)}{!modal.row.payments?.length&&<p>No payments recorded.</p>}</div>:
       <form onSubmit={save}>{formError&&<div className="error-box" role="alert">{formError}</div>}
         {modal?.kind.startsWith('patient')&&<div className="grid-2">{field('Full name',<input required maxLength={120} value={form.name||''} onChange={update('name')}/>)}{field('Phone',<input maxLength={40} value={form.phone||''} onChange={update('phone')}/>)}{field('Date of birth',<input type="date" max={todayIso()} value={form.dob||''} onChange={update('dob')}/>)}
-          {modal.kind==='patient-new'?<>{field('Email',<input type="email" required value={form.email||''} onChange={update('email')}/>)}{field('Initial password',<input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={form.password||''} onChange={update('password')}/>)}{field('Gender',<select value={form.gender} onChange={update('gender')}><option>FEMALE</option><option>MALE</option><option>OTHER</option></select>)}<p>The patient can change their initial password from Profile & password.</p></>:<>{field('Address',<input maxLength={500} value={form.address||''} onChange={update('address')}/>)}{field('Emergency contact',<input maxLength={200} value={form.emergencyContact||''} onChange={update('emergencyContact')}/>)}</>}
+          {modal.kind==='patient-new'?<>{field('Email',<input type="email" required value={form.email||''} onChange={update('email')}/>)}{field('Gender',<select value={form.gender} onChange={update('gender')}><option>FEMALE</option><option>MALE</option><option>OTHER</option></select>)}<p>The patient receives an email with a code to set their own password.</p></>:<>{field('Address',<input maxLength={500} value={form.address||''} onChange={update('address')}/>)}{field('Emergency contact',<input maxLength={200} value={form.emergencyContact||''} onChange={update('emergencyContact')}/>)}</>}
         </div>}
         {(modal?.kind==='book'||modal?.kind==='reschedule')&&<>
           {modal.kind==='book'&&<>{field('Find patient',<input value={patientSearch} onChange={e=>setPatientSearch(e.target.value)} placeholder="Search name, email or phone"/>)}{field('Patient',<select required value={form.patientId} onChange={update('patientId')}><option value="">Choose a patient</option>{(patients.data||[]).filter(p=>p.active).map(p=><option key={p.id} value={p.id}>{p.name} · {p.email}</option>)}</select>)}</>}

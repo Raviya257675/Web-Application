@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Node/Express entrypoint, Spring Boot API reverse proxy, and persistent feedback module",
+  "description": "Node/Express entrypoint, static React files, and Spring Boot API reverse proxy",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/server.js",

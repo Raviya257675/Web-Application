@@ -42,7 +42,8 @@ export default function Login() {
           <h1>Welcome back</h1>
           <p className="muted">Sign in to your Meridian portal.</p>
 
-          {location.state?.registered && <p role="status">{location.state?.pending ? 'Application submitted. A hospital administrator must approve your staff access before you can sign in.' : 'Account created. Sign in with your email and password.'}</p>}
+          {location.state?.registered && <p role="status">{location.state?.pending ? 'Email confirmed and application submitted. The hospital must approve your staff access before you can sign in.' : 'Email confirmed. Sign in with your email and password.'}</p>}
+          {location.state?.passwordReset && <p role="status">Password saved. Sign in with your new password.</p>}
           <form onSubmit={submit}>
             {error ? <div className="error-box" style={{ marginBottom: 16 }}>{error}</div> : null}
             <label className="field">
@@ -72,6 +73,7 @@ export default function Login() {
             </button>
           </form>
 
+          <p className="auth__foot"><Link to="/forgot-password">Forgot password?</Link></p>
           <p className="auth__foot">
             New to Meridian? <Link to="/register">Create an account</Link>
           </p>
