@@ -139,6 +139,12 @@ export const userApi = {
   setStatus: (id, active) => http.patch(`/users/${id}/status`, { active }),
 };
 
+export const feedbackApi = {
+  list: (everyone) => http.get(everyone ? '/feedback' : '/feedback/mine'),
+  create: (body) => http.post('/feedback', body),
+  setStatus: (id, status) => http.patch(`/feedback/${id}`, { status }),
+};
+
 export const notificationApi = {
   list: () => http.get('/notifications'),
   unreadCount: () => http.get('/notifications/unread-count'),

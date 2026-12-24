@@ -12,6 +12,7 @@ import java.util.Locale;
 
 /** The only way to create the hospital's single administrator. */
 @Component
+@org.springframework.core.annotation.Order(0)
 public class AdminBootstrap implements CommandLineRunner {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AdminBootstrap.class);
 

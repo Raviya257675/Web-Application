@@ -33,6 +33,9 @@ public class AssistantService {
     }
     public boolean configured() { return provider.equals("ollama") || (provider.equals("openai") && !key.isBlank()); }
     public String provider() { return provider; }
+    /** Named in the chat window, so people know which company receives their messages. */
+    @Value("${app.assistant.label:}") private String label = "";
+    public String label() { return !label.isBlank() ? label : provider.equals("openai") ? "OpenAI" : "this server"; }
     public record Turn(String role, String content) {}
 
     public String answer(List<Turn> history, String role) {
