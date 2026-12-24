@@ -51,7 +51,8 @@ client.interceptors.response.use(
     const status = error.response?.status;
     const code = error.response?.data?.error?.code;
 
-    const isPublicAuth = ['/auth/login', '/auth/register', '/auth/refresh'].includes(original.url);
+    const isPublicAuth = ['/auth/login', '/auth/register', '/auth/register/verify', '/auth/register/resend',
+      '/auth/password/forgot', '/auth/password/reset', '/auth/refresh'].includes(original.url);
     if (!isPublicAuth && status === 401 && !original._retry && code !== 'REFRESH_INVALID' && readSession()?.refreshToken) {
       original._retry = true;
       try {

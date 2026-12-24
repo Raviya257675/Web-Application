@@ -52,7 +52,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 Claims claims = jwtService.parse(token);
                 if (!jwtService.isRefreshToken(claims)) {
                     Long userId = Long.valueOf(claims.getSubject());
-                    userRepository.findById(userId).filter(User::isActive).ifPresent(user -> {
+                    userRepository.findById(userId).filter(User::isActive)
+                            .filter(user -> user.getTokenVersion() == jwtService.version(claims)).ifPresent(user -> {
                         Long patientId = patientRepository.findByUserId(user.getId())
                                 .map(Patient::getId).orElse(null);
                         Long doctorId = doctorRepository.findByUserId(user.getId())

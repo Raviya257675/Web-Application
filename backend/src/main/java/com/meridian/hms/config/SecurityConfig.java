@@ -61,7 +61,8 @@ public class SecurityConfig {
                 .headers(h -> h.frameOptions(f -> f.disable()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/refresh", "/api/public/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/register/verify", "/api/auth/register/resend",
+                                "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/refresh", "/api/public/**").permitAll()
                         .requestMatchers("/api/reception/**").hasAnyRole("ADMIN", "RECEPTIONIST")
                         .requestMatchers("/api/medical-records/prescriptions/**").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "PHARMACIST")
                         .requestMatchers("/api/medical-records/**", "/api/patients/**", "/api/appointments/**", "/api/billing/**", "/api/lab/**", "/api/wards/**", "/api/doctors/**").hasAnyRole("ADMIN", "DOCTOR", "PATIENT")

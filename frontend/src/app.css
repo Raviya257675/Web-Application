@@ -1297,3 +1297,6 @@
   .auth-illustration__grid,
   .hero-visual__timeline-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Email verification */
+.code-input { font-size: 1.5rem; font-weight: 600; letter-spacing: .4em; text-align: center; }

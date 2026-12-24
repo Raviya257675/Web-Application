@@ -13,20 +13,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:auth-test;DB_CLOSE_DELAY=-1",
+@SpringBootTest(properties = {"spring.datasource.url=${TEST_DB_URL:jdbc:h2:mem:auth-test;DB_CLOSE_DELAY=-1}",
         "app.seed.enabled=false", "spring.jpa.hibernate.ddl-auto=create-drop"})
 @AutoConfigureMockMvc
+@org.springframework.context.annotation.Import(TestMail.class)
 class AuthIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired PasswordEncoder passwords;
     @Autowired ObjectMapper json;
+    @Autowired TestMail.Inbox inbox;
 
     @Test
     void registrationAndLoginUseStoredCredentialsThroughGatewayOrigin() throws Exception {
         String body = "{\"name\":\"New Patient\",\"email\":\"new.patient@example.com\",\"password\":\"UniquePass456!\",\"gender\":\"FEMALE\"}";
-        mvc.perform(post("/api/auth/register").header("Origin", "http://localhost:5000")
+        var pending = mvc.perform(post("/api/auth/register").header("Origin", "http://localhost:5000")
                 .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andReturn();
+        String id = json.readTree(pending.getResponse().getContentAsString()).at("/data/registrationId").asText();
+        mvc.perform(post("/api/auth/register/verify").header("Origin", "http://localhost:5000").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"registrationId\":\"" + id + "\",\"code\":\"" + inbox.latestCode("new.patient@example.com") + "\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.role").value("PATIENT"))
                 .andExpect(jsonPath("$.data.accessToken").doesNotExist());
         var stored = users.findByEmailIgnoreCase("new.patient@example.com").orElseThrow();

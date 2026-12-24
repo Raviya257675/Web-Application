@@ -22,6 +22,5 @@ public class RoleMigration implements CommandLineRunner {
                 jdbc.execute("ALTER TABLE app_users MODIFY COLUMN role VARCHAR(32) NOT NULL");
             }
         }
-        jdbc.update("UPDATE app_users SET active = true, approval_status = 'APPROVED', reviewed_by = 'Administrator signup policy' WHERE role = 'ADMIN' AND approval_status = 'PENDING'");
     }
 }
