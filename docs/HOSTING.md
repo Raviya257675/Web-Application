@@ -32,6 +32,7 @@ Create a **Web Service** from the GitHub repository: Docker, branch `main`, Sing
 | `MERIDIAN_AI_*`, `OPENAI_API_KEY` | See [AI_ASSISTANT.md](AI_ASSISTANT.md) |
 | `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD` | First start only. At least 12 characters |
 | `APP_SEED_ENABLED` | `true` for sample data on the first start, then `false` |
+| `APP_DEMO_PASSWORD` | Only during a demonstration. Opens four sample accounts, listed in the README |
 
 After the first start, sign in as the administrator, then delete the two `APP_ADMIN_` variables and set `APP_SEED_ENABLED` to `false`.
 
