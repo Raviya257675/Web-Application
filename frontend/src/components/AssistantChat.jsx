@@ -6,8 +6,8 @@ import './assistant-chat.css';
 
 const GUIDES = [
   ['Book a visit', 'Patient portal → Book a visit → choose a consultant, date and available time → confirm on the booking page.'],
-  ['Invoices & payments', 'Patients: open Invoices. Administrators: Billing. Receptionists: Payments & receipts. Check the amount and available actions on that page.'],
-  ['Staff access', 'Choose your role when registering. Staff applications need administrator approval before access. Administrators review these under Staff approvals.'],
+  ['Invoices & payments', 'Patients: open Invoices. Receptionists: Payments & receipts. Check the amount and available actions on that page.'],
+  ['Staff access', 'Choose your role when registering. The hospital reviews staff applications before giving access.'],
   ['Find my records', 'Patients: use Medical records, Prescriptions, Lab results or Admissions in your sidebar. The assistant cannot read your private records.'],
 ];
 const WELCOME = { role: 'assistant', content: 'Hi! I’m Meridian Assistant. Ask me how to use appointments, billing, records or your dashboard. English questions give the clearest answers.', local: true };

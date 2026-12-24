@@ -4,15 +4,15 @@
 .shell .navbar { background: #ffffffed; backdrop-filter: blur(16px); box-shadow: 0 4px 24px #203e5c08; }
 .shell .sidebar { background: linear-gradient(170deg, #fff, #f5f9fd); overflow-y: auto; scrollbar-width: thin; }
 .shell .sidebar::before { display: none; }
-.shell .sidebar__portal { display: block; color: #376580; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px 14px; }
+.shell .sidebar__portal { display: block; color: #376580; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px 14px; }
 .shell .sidebar__link { border: 1px solid transparent; border-radius: 10px; transition: background .2s ease, border-color .2s ease, color .2s ease; }
 .shell .sidebar__link.is-active { background: linear-gradient(110deg, #deedfa, #edf6fc); border-color: #ccdfef; box-shadow: 0 3px 10px #1c609b08; }
 .shell .sidebar__icon { transition: transform .2s ease; }
 .shell .sidebar__link:hover .sidebar__icon { transform: translateX(2px); }
 .workspace-nav-search { display: grid; gap: 6px; margin: 0 6px 14px; }
-.workspace-nav-search > span { font-size: 11px; font-weight: 600; color: #5a7084; }
-.workspace-nav-search input { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #d9e4ef; border-radius: 9px; background: #fff; font: inherit; font-size: 12px; color: #203e5c; }
-.workspace-nav-empty { padding: 12px; font-size: 12px; color: #5a7084; }
+.workspace-nav-search > span { font-size: 13px; font-weight: 600; color: #5a7084; }
+.workspace-nav-search input { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #d9e4ef; border-radius: 9px; background: #fff; font: inherit; font-size: 14px; color: #203e5c; }
+.workspace-nav-empty { padding: 12px; font-size: 14px; color: #5a7084; }
 .shell .page__head { padding: 26px 28px; border: 1px solid #dce8f2; border-radius: 18px; background: linear-gradient(115deg, #fff 30%, #edf6fc); box-shadow: 0 6px 24px #203e5c05; }
 .shell .page__head h2 { letter-spacing: -.035em; }
 .shell .page__head .eyebrow { color: #39758b; letter-spacing: .12em; }

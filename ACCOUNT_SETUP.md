@@ -20,6 +20,12 @@ java -jar .\hospital-management-system.jar
 
 Wait for `Started HmsApplication`, then open http://localhost:8080.
 
+To fill an empty hospital with invented Sri Lankan sample data, stop the application and run this once. It backs up your database first:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\LOAD-SAMPLE-DATA.ps1
+```
+
 ## 3. Create other accounts
 
 1. Choose **Create an account** and fill in the form.

@@ -96,7 +96,7 @@ export default function RescheduleModal({ appointment, onClose, onSaved }) {
           </div>
         )}
       </Field>
-      <p className="muted" style={{ fontSize: 12 }}>
+      <p className="muted" style={{ fontSize: 14 }}>
         <Icon name="clock" size={13} /> The API re-checks doctor availability, leave, double-booking and the
         patient's own calendar before accepting the move.
       </p>

@@ -53,15 +53,15 @@ export default function AdminAudit() {
                   <td data-label="When">{dateTime(entry.createdAt)}</td>
                   <td data-label="Actor">
                     <strong>{entry.actorName}</strong>
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{entry.actorRole}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{entry.actorRole}</span>
                   </td>
                   <td data-label="Action"><code>{entry.action}</code></td>
                   <td data-label="Entity">
                     {entry.entityType}
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>#{entry.entityId || '—'}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>#{entry.entityId || '—'}</span>
                   </td>
-                  <td data-label="Details"><span className="muted" style={{ fontSize: 12 }}>{entry.details || '—'}</span></td>
-                  <td data-label="IP"><span className="muted" style={{ fontSize: 11 }}>{entry.ipAddress || '—'}</span></td>
+                  <td data-label="Details"><span className="muted" style={{ fontSize: 14 }}>{entry.details || '—'}</span></td>
+                  <td data-label="IP"><span className="muted" style={{ fontSize: 13 }}>{entry.ipAddress || '—'}</span></td>
                 </tr>
               ))}
             </tbody>

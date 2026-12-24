@@ -51,7 +51,7 @@ export default function AdminPharmacy() {
     [query, lowOnly]
   );
   const prescriptions = useApi(() => recordApi.prescriptions(), [tab], { enabled: tab === 'dispense' });
-  const dispenses = useApi(() => pharmacyApi.dispenses(), [tab], { enabled: tab === 'dispense' });
+  const dispenses = useApi(() => pharmacyApi.dispenses(), [tab]);
   const movements = useApi(() => pharmacyApi.movements({ limit: 150 }), [tab], { enabled: tab === 'movements' });
   const alerts = useApi(() => pharmacyApi.alerts(), []);
 
@@ -176,7 +176,7 @@ export default function AdminPharmacy() {
                     <tr key={medicine.id}>
                       <td data-label="Medicine">
                         <strong>{medicine.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{medicine.sku} · {medicine.manufacturer || '—'}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{medicine.sku} · {medicine.manufacturer || '—'}</span>
                       </td>
                       <td data-label="Category">{medicine.category || '—'}</td>
                       <td data-label="Stock"><StockLevel medicine={medicine} /></td>
@@ -232,7 +232,7 @@ export default function AdminPharmacy() {
                         </div>
                       ))}
                     </div>
-                    {prescription.advice ? <p className="muted" style={{ fontSize: 12 }}>Advice: {prescription.advice}</p> : null}
+                    {prescription.advice ? <p className="muted" style={{ fontSize: 14 }}>Advice: {prescription.advice}</p> : null}
                   </article>
                 ))}
               </div>
@@ -377,7 +377,7 @@ export default function AdminPharmacy() {
           <Field label="Expiry date"><input type="date" min={todayIso()} value={stockForm.expiryDate} onChange={(e) => setStockForm({ ...stockForm, expiryDate: e.target.value })} /></Field>
           <Field label="Reason"><input value={stockForm.reason} onChange={(e) => setStockForm({ ...stockForm, reason: e.target.value })} /></Field>
         </div>
-        <p className="muted" style={{ fontSize: 12 }}>Receiving stock creates a batch and an IN movement; dispensing consumes the earliest-expiring batch first.</p>
+        <p className="muted" style={{ fontSize: 14 }}>Receiving stock creates a batch and an IN movement; dispensing consumes the earliest-expiring batch first.</p>
       </Modal>
 
       <BatchesModal medicine={batchesFor} onClose={() => setBatchesFor(null)} onAdjusted={()=>{medicines.refetch();alerts.refetch();movements.refetch();}} />

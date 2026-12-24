@@ -36,6 +36,7 @@ class SampleDataTest {
     @Autowired LabOrderRepository labOrders;
     @Autowired BedRepository beds;
     @Autowired AdmissionRepository admissions;
+    @Autowired FeedbackRepository feedback;
 
     @Test void sampleHospitalIsCompleteConsistentAndAddedOnce() {
         long people = users.count(), visits = appointments.count();
@@ -43,15 +44,17 @@ class SampleDataTest {
         assertThat(users.count()).isEqualTo(people);
         assertThat(appointments.count()).isEqualTo(visits);
 
-        assertThat(departments.count()).isEqualTo(8);
-        assertThat(doctors.count()).isEqualTo(12);
-        assertThat(patients.count()).isEqualTo(40);
-        assertThat(visits).isBetween(115L, 125L);
-        assertThat(medicines.count()).isEqualTo(30);
-        assertThat(labTests.count()).isEqualTo(15);
-        assertThat(labOrders.count()).isEqualTo(30);
-        assertThat(beds.count()).isEqualTo(40);
-        assertThat(records.count()).isGreaterThan(40);
+        assertThat(departments.count()).isEqualTo(12);
+        assertThat(doctors.count()).isEqualTo(26);
+        assertThat(patients.count()).isEqualTo(120);
+        assertThat(visits).isEqualTo(450L);
+        assertThat(medicines.count()).isEqualTo(45);
+        assertThat(labTests.count()).isEqualTo(24);
+        assertThat(labOrders.count()).isEqualTo(120);
+        assertThat(beds.count()).isEqualTo(72);
+        assertThat(records.count()).isGreaterThan(180);
+        assertThat(feedback.count()).isEqualTo(12);
+        assertThat(users.findAll()).filteredOn(u -> "PENDING".equals(u.getApprovalStatus())).hasSize(4).noneMatch(User::isActive);
         assertThat(medicines.countLowStock()).isGreaterThan(0);
 
         assertThat(users.findByRoleOrderByNameAsc(Role.ADMIN)).singleElement()
@@ -99,7 +102,7 @@ class SampleDataTest {
         }
 
         List<Admission> current = admissions.findByStatusOrderByAdmittedAtDesc(AdmissionStatus.ADMITTED);
-        assertThat(current).hasSize((int) beds.countByStatus(BedStatus.OCCUPIED)).hasSize(24);
+        assertThat(current).hasSize((int) beds.countByStatus(BedStatus.OCCUPIED)).hasSize(44);
         assertThat(current.stream().map(a -> a.getPatient().getId())).doesNotHaveDuplicates();
         assertThat(current.stream().map(a -> a.getBed().getId())).doesNotHaveDuplicates();
         assertThat(current).allSatisfy(a -> assertThat(a.getAdmittedAt()).isBefore(now));

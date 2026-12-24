@@ -116,7 +116,7 @@ export default function DoctorAvailability() {
             ))}
           </div>
           <div className="row-end">
-            <span className="muted" style={{ fontSize: 12 }}>Windows must start on the hour or half hour.</span>
+            <span className="muted" style={{ fontSize: 14 }}>Windows must start on the hour or half hour.</span>
             <button type="button" className="btn btn--primary btn--sm" onClick={save} disabled={busy}>Save hours</button>
           </div>
         </section>

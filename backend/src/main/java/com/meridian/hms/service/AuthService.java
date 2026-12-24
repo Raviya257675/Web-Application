@@ -96,7 +96,7 @@ public class AuthService {
         String email = normalise(request.email());
         Role role = request.role() == null ? Role.PATIENT : request.role();
         if (role == Role.ADMIN) {
-            throw ApiException.forbidden("ADMIN_REGISTRATION_DISABLED", "Administrator accounts cannot be registered here");
+            throw ApiException.forbidden("ADMIN_REGISTRATION_DISABLED", "Choose Patient, Doctor, Receptionist or Pharmacist");
         }
         requirePasswordFits(request.password());
         if (userRepository.existsByEmailIgnoreCase(email)) {
@@ -362,13 +362,13 @@ public class AuthService {
         }
         if (!user.isActive()) {
             if ("PENDING".equals(user.getApprovalStatus())) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "APPROVAL_PENDING", "Your staff application is awaiting hospital administrator approval.");
+                throw new ApiException(HttpStatus.FORBIDDEN, "APPROVAL_PENDING", "Your staff application is awaiting hospital approval.");
             }
             if ("REJECTED".equals(user.getApprovalStatus())) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "APPLICATION_REJECTED", "Your staff application was not approved. Contact the hospital administrator.");
+                throw new ApiException(HttpStatus.FORBIDDEN, "APPLICATION_REJECTED", "Your staff application was not approved. Contact the hospital.");
             }
             throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED",
-                    "This account has been deactivated. Contact the administrator.");
+                    "This account has been deactivated. Contact the hospital.");
         }
         Long patientId = patientRepository.findByUserId(user.getId()).map(Patient::getId).orElse(null);
         Long doctorId = doctorRepository.findByUserId(user.getId()).map(d -> d.getId()).orElse(null);

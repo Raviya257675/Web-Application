@@ -48,16 +48,16 @@ export default function PatientDashboard() {
           {upcoming ? (
             <>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div className="avatar" style={{ width: 46, height: 46, fontSize: 14 }}>
+                <div className="avatar" style={{ width: 46, height: 46, fontSize: 16 }}>
                   {upcoming.doctor?.user?.name?.replace('Dr. ', '').split(' ').map((p) => p[0]).slice(0, 2).join('')}
                 </div>
                 <div style={{ flex: 1, minWidth: 180 }}>
-                  <strong style={{ fontSize: 17 }}>{upcoming.doctor?.user?.name}</strong>
-                  <p className="muted" style={{ fontSize: 12 }}>{upcoming.doctor?.specialization} · {upcoming.doctor?.department?.name}</p>
+                  <strong style={{ fontSize: 19 }}>{upcoming.doctor?.user?.name}</strong>
+                  <p className="muted" style={{ fontSize: 14 }}>{upcoming.doctor?.specialization} · {upcoming.doctor?.department?.name}</p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <strong style={{ fontSize: 17 }}>{time(upcoming.dateTime)}</strong>
-                  <p className="muted" style={{ fontSize: 12 }}>{date(upcoming.dateTime)}</p>
+                  <strong style={{ fontSize: 19 }}>{time(upcoming.dateTime)}</strong>
+                  <p className="muted" style={{ fontSize: 14 }}>{date(upcoming.dateTime)}</p>
                 </div>
               </div>
               <p className="muted">{upcoming.reason || 'Consultation'}</p>
@@ -187,7 +187,7 @@ export default function PatientDashboard() {
       </div>
 
       {patient ? (
-        <p className="muted" style={{ fontSize: 12 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           Patient record #{patient.id} · blood group {patient.bloodGroup || '—'} · allergies {patient.allergies || 'none recorded'}.
           Contact the front desk to correct any detail.
         </p>

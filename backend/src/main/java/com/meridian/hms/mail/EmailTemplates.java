@@ -29,9 +29,9 @@ public final class EmailTemplates {
     public static EmailMessage reviewed(String name, boolean approved) {
         return approved
                 ? plain("Your Meridian staff access is approved", name,
-                "A hospital administrator approved your application. You can now sign in to your workspace.")
+                "Hospital management approved your application. You can now sign in to your workspace.")
                 : plain("Your Meridian staff application", name,
-                "A hospital administrator reviewed your application and did not approve it. "
+                "Hospital management reviewed your application and did not approve it. "
                         + "Please contact the hospital administration for details.");
     }
 
