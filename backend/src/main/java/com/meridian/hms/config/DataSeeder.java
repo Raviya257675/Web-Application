@@ -51,12 +51,15 @@ public class DataSeeder implements CommandLineRunner {
     private final AdmissionRepository admissions;
     private final NotificationRepository notifications;
     private final AuditLogRepository audits;
+    private final FeedbackRepository feedback;
     private final BillingService billing;
     private final boolean enabled;
 
     private Random random;
     private LocalDate today;
     private int invoiceCounter;
+    /** Each medicine's batches, earliest expiry first. */
+    private Map<String, List<StockBatch>> shelf;
 
     public DataSeeder(UserRepository users, PatientRepository patients, DepartmentRepository departments,
                       DoctorRepository doctors, DoctorLeaveRepository leaves, AppointmentRepository appointments,
@@ -64,7 +67,7 @@ public class DataSeeder implements CommandLineRunner {
                       MedicineRepository medicines, StockBatchRepository batches, StockMovementRepository movements,
                       DispenseRepository dispenses, LabTestRepository labTests, LabOrderRepository labOrders,
                       WardRepository wards, BedRepository beds, AdmissionRepository admissions,
-                      NotificationRepository notifications, AuditLogRepository audits, BillingService billing,
+                      NotificationRepository notifications, AuditLogRepository audits, FeedbackRepository feedback, BillingService billing,
                       @Value("${app.seed.enabled:false}") boolean enabled) {
         this.users = users;
         this.patients = patients;
@@ -86,6 +89,7 @@ public class DataSeeder implements CommandLineRunner {
         this.admissions = admissions;
         this.notifications = notifications;
         this.audits = audits;
+        this.feedback = feedback;
         this.billing = billing;
         this.enabled = enabled;
     }
@@ -154,6 +158,36 @@ public class DataSeeder implements CommandLineRunner {
             m("Thevindu Gunawardena", 4, "Negombo", "AB+", "None"), f("Maya Selvarajah", 12, "Jaffna", "B+", "None"),
             m("Isuru Pathirana", 19, "Badulla", "O+", "None"), f("Leela Mahendran", 73, "Colombo", "A+", "None"));
 
+    private static final String[] TOWNS = {"Colombo", "Kandy", "Galle", "Matara", "Negombo", "Kurunegala", "Jaffna", "Batticaloa",
+            "Anuradhapura", "Badulla", "Ratnapura", "Trincomalee", "Gampaha", "Kalutara", "Nuwara Eliya", "Hambantota"};
+    private static final String[] BLOOD = {"O+", "O+", "O+", "B+", "B+", "A+", "A+", "AB+", "O-", "A-", "B-"};
+    private static final String[] ALLERGIES = {"None", "None", "None", "None", "None", "Penicillin", "Shellfish", "Dust", "Aspirin"};
+    /** Women, men and family names that belong together. */
+    private static final String[][][] NAMES = {
+            {{"Nethmi", "Dilini", "Sachini", "Piyumi", "Hasini", "Upeksha", "Chathurika", "Kumudu", "Rashmi", "Sewwandi", "Thisari", "Inoka"},
+                    {"Pasindu", "Dilshan", "Supun", "Janith", "Sahan", "Asanka", "Roshan", "Gihan", "Sampath", "Udara", "Charith", "Mahesh"},
+                    {"Silva", "Fernando", "Jayasinghe", "Wijeratne", "Dharmasena", "Kulatunga", "Munasinghe", "Samaraweera", "Gunathilaka", "Rathnasiri", "Premadasa", "Hewage", "Amarasinghe"}},
+            {{"Tharani", "Abirami", "Nirosha", "Kayalvizhi", "Meera"}, {"Pratheepan", "Kajan", "Vithushan", "Ramesh", "Niroshan"},
+                    {"Yogarajah", "Kandasamy", "Sritharan", "Paramanathan", "Arulanandam", "Vigneswaran"}},
+            {{"Rizna", "Shifana", "Aysha", "Nuha"}, {"Ashfaq", "Naushad", "Hakeem", "Fazil"}, {"Marikkar", "Jabbar", "Thassim", "Ismail", "Lafeer"}}};
+
+    /** Eighty more invented people, always the same ones. */
+    private List<PersonSpec> morePatients() {
+        List<PersonSpec> result = new ArrayList<>();
+        Set<String> used = new HashSet<>();
+        PATIENTS.forEach(p -> used.add(p.name()));
+        for (int i = 0; result.size() < 80; i++) {
+            String[][] group = NAMES[i % 5 < 3 ? 0 : i % 5 - 2];
+            boolean female = random.nextBoolean();
+            String name = pick(group[female ? 0 : 1]) + " " + pick(group[2]);
+            if (used.add(name)) {
+                int age = result.size() % 6 == 0 ? 2 + random.nextInt(12) : 18 + random.nextInt(62);
+                result.add(new PersonSpec(name, female ? Gender.FEMALE : Gender.MALE, age, pick(TOWNS), pick(BLOOD), pick(ALLERGIES)));
+            }
+        }
+        return result;
+    }
+
     private static Rx rx(String medicine, String dosage, String frequency, int days, int quantity, String instructions) {
         return new Rx(medicine, dosage, frequency, days, quantity, instructions);
     }
@@ -200,7 +234,31 @@ public class DataSeeder implements CommandLineRunner {
                     List.of(rx("Hydrocortisone Cream 1%", "Thin layer", "Twice daily", 7, 1, "Affected skin only"), rx("Cetirizine 10mg", "10 mg", "Once at night", 10, 10, "May cause sleepiness")), List.of()),
             new Case("Ear, Nose & Throat", "Sore throat and pain swallowing", "Acute tonsillitis", "Red swollen tonsils, painful swallowing",
                     "Finish the full antibiotic course.", 16, 60, null,
-                    List.of(rx("Azithromycin 500mg", "500 mg", "Once daily", 3, 3, "One hour before food"), rx("Paracetamol 500mg", "1 g", "Every 6 hours as needed", 3, 20, "No more than 8 tablets a day")), List.of("FBC")));
+                    List.of(rx("Azithromycin 500mg", "500 mg", "Once daily", 3, 3, "One hour before food"), rx("Paracetamol 500mg", "1 g", "Every 6 hours as needed", 3, 20, "No more than 8 tablets a day")), List.of("FBC")),
+            new Case("Ear, Nose & Throat", "Blocked nose and sneezing", "Allergic rhinitis", "Sneezing and blocked nose, worse in the morning",
+                    "Avoid dust and rinse the nose daily.", 16, 90, null,
+                    List.of(rx("Saline Nasal Spray", "2 sprays", "Twice daily", 14, 1, "Each nostril"), rx("Cetirizine 10mg", "10 mg", "Once at night", 14, 14, "May cause sleepiness")), List.of()),
+            new Case("Dermatology", "Ring-shaped itchy patch", "Fungal skin infection", "Round, scaly, itchy patch",
+                    "Keep the skin dry and do not share towels.", 16, 90, null,
+                    List.of(rx("Clotrimazole Cream 1%", "Thin layer", "Twice daily", 21, 1, "Continue for a week after it clears")), List.of()),
+            new Case("Ophthalmology", "Tired, dry eyes at the computer", "Dry eye", "Burning, tired eyes by evening",
+                    "Look away from the screen every 20 minutes.", 16, 90, null,
+                    List.of(rx("Lubricant Eye Drops", "1 drop", "Four times daily", 30, 1, "Both eyes")), List.of()),
+            new Case("Ophthalmology", "Red, itchy eyes", "Allergic conjunctivitis", "Itching and watering in both eyes",
+                    "Do not rub the eyes. Use cold compresses.", 5, 90, null,
+                    List.of(rx("Olopatadine Eye Drops 0.1%", "1 drop", "Twice daily", 14, 1, "Both eyes")), List.of()),
+            new Case("Urology", "Burning when passing urine", "Urinary tract infection", "Burning and frequent urination",
+                    "Drink plenty of water and finish the antibiotics.", 18, 90, null,
+                    List.of(rx("Nitrofurantoin 100mg", "100 mg", "Twice daily", 5, 10, "With food")), List.of("CULT")),
+            new Case("Urology", "Pain in the side", "Kidney stone", "Pain from the side to the groin, comes in waves",
+                    "Drink at least two litres of water a day.", 20, 75, null,
+                    List.of(rx("Tamsulosin 0.4mg", "0.4 mg", "Once at night", 14, 14, "After dinner")), List.of("USS", "CREAT")),
+            new Case("Respiratory Medicine", "Cough and wheezing", "Bronchial asthma", "Wheezing at night and on exercise",
+                    "Use the preventer inhaler every day, even when well.", 16, 80, null,
+                    List.of(rx("Beclometasone Inhaler 100mcg", "2 puffs", "Twice daily", 30, 1, "Rinse the mouth afterwards"), rx("Salbutamol Inhaler 100mcg", "2 puffs", "When wheezing", 30, 1, "Use with a spacer")), List.of("CXR")),
+            new Case("Mental Health", "Constant worry and poor sleep", "Generalised anxiety", "Worry on most days, poor sleep",
+                    "Keep a regular sleep time. Counselling was arranged.", 18, 75, null,
+                    List.of(rx("Sertraline 50mg", "50 mg", "Once daily", 30, 30, "In the morning")), List.of("TSH")));
 
     // -------------------------------------------------------------------- seed
 
@@ -214,6 +272,10 @@ public class DataSeeder implements CommandLineRunner {
         dept.put("Obstetrics & Gynaecology", department("Obstetrics & Gynaecology", "4000", "Pregnancy care and women's health."));
         dept.put("Dermatology", department("Dermatology", "3500", "Skin, hair and nail conditions."));
         dept.put("Ear, Nose & Throat", department("Ear, Nose & Throat", "3500", "Hearing, sinus and throat problems."));
+        dept.put("Ophthalmology", department("Ophthalmology", "3500", "Eye tests, eye infections and vision problems."));
+        dept.put("Urology", department("Urology", "4500", "Kidney, bladder and prostate conditions."));
+        dept.put("Respiratory Medicine", department("Respiratory Medicine", "4000", "Asthma, lung infections and breathing problems."));
+        dept.put("Mental Health", department("Mental Health", "4000", "Anxiety, mood, sleep and counselling."));
 
         List<Doctor> team = List.of(
                 doctor("Dr. Nimal Jayawardena", dept.get("Cardiology"), "Interventional Cardiology", 21, 1, 5, 9, 13),
@@ -227,15 +289,37 @@ public class DataSeeder implements CommandLineRunner {
                 doctor("Dr. Samanthi Amarasekara", dept.get("Obstetrics & Gynaecology"), "Maternal Medicine", 19, 1, 5, 9, 13),
                 doctor("Dr. Ashan Weerakoon", dept.get("Dermatology"), "Clinical Dermatology", 8, 1, 5, 16, 19),
                 doctor("Dr. Vasuki Kanagaratnam", dept.get("Ear, Nose & Throat"), "ENT Surgery", 13, 1, 5, 8, 11),
-                doctor("Dr. Imran Saleem", dept.get("General Medicine"), "Family Medicine", 7, 3, 7, 9, 13));
+                doctor("Dr. Imran Saleem", dept.get("General Medicine"), "Family Medicine", 7, 3, 7, 9, 13),
+                doctor("Dr. Rohana Tennakoon", dept.get("Cardiology"), "Heart Failure", 24, 1, 4, 14, 18),
+                doctor("Dr. Nilusha Karunanayake", dept.get("General Medicine"), "General Medicine", 10, 1, 6, 16, 20),
+                doctor("Dr. Shalini Mahalingam", dept.get("Paediatrics"), "Newborn Care", 13, 2, 6, 10, 14),
+                doctor("Dr. Buddhika Ilangakoon", dept.get("Orthopaedics"), "Sports Injuries", 11, 2, 6, 8, 12),
+                doctor("Dr. Pradeep Yogeswaran", dept.get("Neurology"), "Stroke Medicine", 20, 1, 5, 14, 18),
+                doctor("Dr. Hasna Mohideen", dept.get("Obstetrics & Gynaecology"), "Women's Health", 9, 1, 6, 14, 17),
+                doctor("Dr. Chandima Wanigasekara", dept.get("Ophthalmology"), "Cataract and Retina", 17, 1, 5, 9, 13),
+                doctor("Dr. Ruvini Seneviratne", dept.get("Ophthalmology"), "Child Eye Care", 8, 2, 6, 14, 17),
+                doctor("Dr. Mahinda Attanayake", dept.get("Urology"), "Kidney Stones and Prostate", 22, 1, 5, 10, 14),
+                doctor("Dr. Sutharshan Navaratnam", dept.get("Respiratory Medicine"), "Asthma and Lung Disease", 14, 1, 5, 9, 13),
+                doctor("Dr. Erandi Kuruppu", dept.get("Mental Health"), "Adult Psychiatry", 12, 1, 5, 13, 17),
+                doctor("Dr. Dominic Schokman", dept.get("Ear, Nose & Throat"), "Hearing and Balance", 18, 2, 6, 15, 18));
 
         String reception = staff("Gayani Kodikara", Role.RECEPTIONIST);
         staff("Prasad Navaratne", Role.RECEPTIONIST);
         String pharmacist = staff("Shehan Mendis", Role.PHARMACIST);
         staff("Thilini Arumugam", Role.PHARMACIST);
+        staff("Nadeeka Ranaweera", Role.RECEPTIONIST);
+        staff("Farhan Azeez", Role.RECEPTIONIST);
+        staff("Vidura Pallewela", Role.PHARMACIST);
+        applicant("Dr. Lasantha Gamlath", Role.DOCTOR, dept.get("Cardiology"), "Echocardiography", "Eight years in a teaching hospital in Kandy.", 2);
+        applicant("Dr. Yalini Sathasivam", Role.DOCTOR, dept.get("Dermatology"), "Skin Allergy", "Completed specialist training this year.", 1);
+        applicant("Imesha Dahanayake", Role.RECEPTIONIST, null, null, "Three years at a private clinic in Galle.", 3);
+        applicant("Rikaz Sameer", Role.PHARMACIST, null, null, "Community pharmacist in Colombo for five years.", 1);
 
         List<Patient> people = new ArrayList<>();
         for (PersonSpec spec : PATIENTS) {
+            people.add(patient(spec, people.size() + 1));
+        }
+        for (PersonSpec spec : morePatients()) {
             people.add(patient(spec, people.size() + 1));
         }
 
@@ -245,6 +329,10 @@ public class DataSeeder implements CommandLineRunner {
         leave(team.get(6), 21, 25, "Annual leave", LeaveStatus.PENDING);
         leave(team.get(9), 16, 16, "Personal matter", LeaveStatus.PENDING);
         leave(team.get(2), -9, -8, "Short notice request", LeaveStatus.REJECTED);
+        approvedLeave.add(leave(team.get(12), 12, 14, "Family function in Kurunegala", LeaveStatus.APPROVED));
+        approvedLeave.add(leave(team.get(18), -34, -30, "Overseas training", LeaveStatus.APPROVED));
+        leave(team.get(21), 24, 27, "Annual leave", LeaveStatus.PENDING);
+        leave(team.get(16), 30, 31, "Medical conference in Colombo", LeaveStatus.PENDING);
 
         Map<String, Medicine> stock = seedMedicines();
         Map<String, LabTest> tests = seedLabTests();
@@ -254,6 +342,7 @@ public class DataSeeder implements CommandLineRunner {
         notifications.deleteAll();
         seedPrescriptionsAndDispensing(visits, stock, pharmacist);
         seedLabOrders(visits, tests);
+        seedFeedback(people);
         seedNotificationsAndAudit(visits, reception, pharmacist);
     }
 
@@ -269,6 +358,52 @@ public class DataSeeder implements CommandLineRunner {
     private String staff(String name, Role role) {
         users.save(new User(name, email(name), User.NO_PASSWORD, role, "+94 11 000 0000"));
         return name;
+    }
+
+    /** Waits on the Staff approvals page, just as a real verified application does. */
+    private void applicant(String name, Role role, Department department, String specialization, String note, int daysAgo) {
+        User user = new User(name, email(name), User.NO_PASSWORD, role, "+94 11 000 0000");
+        user.setActive(false);
+        user.setApprovalStatus("PENDING");
+        user.setProfessionalLicense(role == Role.RECEPTIONIST ? null : "SAMPLE-APPLICANT");
+        user.setApplicationNote(note);
+        user.setCreatedAt(today.minusDays(daysAgo).atTime(11, 15));
+        user = users.save(user);
+        if (role == Role.DOCTOR) {
+            Doctor doctor = new Doctor(user, specialization, department, department.getConsultationFee());
+            doctor.setActive(false);
+            doctor.setLicenseNo("SAMPLE-APPLICANT");
+            doctors.save(doctor);
+        }
+    }
+
+    private void seedFeedback(List<Patient> people) {
+        String[] rows = {
+                "APPOINTMENT|Reminder before my visit|Please send a reminder the day before an appointment.|OPEN|0",
+                "GENERAL|Thank you to the ward staff|The nurses in the medical ward were very kind to my father.|RESOLVED|3",
+                "BILLING|Paying by bank transfer|How long does a bank transfer take to show on my invoice?|IN_PROGRESS|1",
+                "TECHNICAL|Could not open my invoice on my phone|The PDF did not open the first time. It worked later.|RESOLVED|8",
+                "SUGGESTION|Sinhala and Tamil pages|It would help my parents if the site had Sinhala and Tamil.|IN_PROGRESS|6",
+                "APPOINTMENT|Evening clinics|Are there more evening slots for the skin clinic?|OPEN|1",
+                "GENERAL|Parking near the entrance|Is there parking for elderly patients near the main entrance?|RESOLVED|12",
+                "BILLING|Receipt for my insurance|My insurer needs a stamped receipt. Where can I get one?|OPEN|2",
+                "SUGGESTION|Show the queue number|Please show which token is being seen now.|OPEN|4",
+                "TECHNICAL|Changing my phone number|I found where to change it. Thank you.|RESOLVED|15",
+                "APPOINTMENT|Changed my visit easily|Moving my appointment online was simple.|RESOLVED|10",
+                "GENERAL|Visiting hours|What are the visiting hours for the children's ward?|IN_PROGRESS|2"};
+        int number = 0;
+        for (String row : rows) {
+            String[] c = row.split("\\|");
+            Feedback item = new Feedback();
+            item.setUser(people.get(number++ * 7).getUser());
+            item.setCategory(FeedbackCategory.valueOf(c[0]));
+            item.setSubject(c[1]);
+            item.setMessage(c[2]);
+            item.setStatus(FeedbackStatus.valueOf(c[3]));
+            item.setCreatedAt(earlier(today.minusDays(Integer.parseInt(c[4])).atTime(8, 10)));
+            item.setUpdatedAt(item.getCreatedAt());
+            feedback.save(item);
+        }
     }
 
     private Doctor doctor(String name, Department department, String specialization, int years,
@@ -288,7 +423,7 @@ public class DataSeeder implements CommandLineRunner {
     private Patient patient(PersonSpec spec, int number) {
         String phone = String.format("+94 70 000 %04d", number);
         User user = new User(spec.name(), email(spec.name()), User.NO_PASSWORD, Role.PATIENT, phone);
-        user.setCreatedAt(today.minusDays(61 + number).atTime(10, 0));
+        user.setCreatedAt(today.minusDays(100 + number).atTime(10, 0));
         Patient patient = new Patient(users.save(user));
         patient.setDob(today.minusYears(spec.age()).minusDays(20 + random.nextInt(300)));
         patient.setGender(spec.gender());
@@ -325,18 +460,29 @@ public class DataSeeder implements CommandLineRunner {
                 "Salbutamol Inhaler 100mcg|Respiratory|inhaler|890.00|20|62|390", "Prednisolone 5mg|Respiratory|tablet|5.50|100|430|340",
                 "Folic Acid 5mg|Supplement|tablet|3.00|200|1100|420", "Ferrous Sulphate 200mg|Supplement|tablet|4.50|200|1050|380",
                 "Calcium + Vitamin D3|Supplement|tablet|16.00|150|760|440", "Multivitamin Syrup|Supplement|bottle|520.00|15|40|28",
-                "Levothyroxine 50mcg|Thyroid|tablet|10.00|100|82|250", "Saline Nasal Spray|Ear, nose and throat|bottle|460.00|15|37|460"};
+                "Levothyroxine 50mcg|Thyroid|tablet|10.00|100|82|250", "Saline Nasal Spray|Ear, nose and throat|bottle|460.00|15|37|460",
+                "Clotrimazole Cream 1%|Skin|tube|290.00|15|45|330", "Lubricant Eye Drops|Eye care|bottle|650.00|15|44|270",
+                "Olopatadine Eye Drops 0.1%|Eye care|bottle|1150.00|12|38|220", "Nitrofurantoin 100mg|Antibiotic|capsule|32.00|60|260|300",
+                "Tamsulosin 0.4mg|Urology|capsule|42.00|60|300|350", "Beclometasone Inhaler 100mcg|Respiratory|inhaler|1350.00|15|46|400",
+                "Sertraline 50mg|Mental health|tablet|24.00|100|620|380", "Vitamin C 500mg|Supplement|tablet|6.00|150|800|420",
+                "Montelukast 10mg|Respiratory|tablet|38.00|80|340|310", "Cephalexin 500mg|Antibiotic|capsule|34.00|100|88|260",
+                "Loperamide 2mg|Stomach|capsule|9.00|60|240|450", "Enalapril 5mg|Blood pressure|tablet|7.50|150|690|21",
+                "Warfarin 5mg|Heart|tablet|12.00|80|310|290", "Furosemide 40mg|Heart|tablet|5.00|100|450|360",
+                "Tramadol 50mg|Pain relief|capsule|19.00|60|52|330"};
+        shelf = new HashMap<>();
         Map<String, Medicine> result = new LinkedHashMap<>();
-        LocalDateTime opened = today.minusDays(75).atTime(8, 30);
+        LocalDateTime opened = today.minusDays(100).atTime(8, 30);
         for (String row : rows) {
             String[] c = row.split("\\|");
-            int number = result.size() + 1, total = Integer.parseInt(c[5]), older = total * 2 / 5, expiry = Integer.parseInt(c[6]);
+            int number = result.size() + 1, reorder = Integer.parseInt(c[4]), opening = Integer.parseInt(c[5]),
+                    total = opening > reorder ? opening * 2 : opening, older = total * 2 / 5, expiry = Integer.parseInt(c[6]);
             Medicine medicine = new Medicine(c[0], String.format("MED-%03d", number), c[1], "Sample Pharma", c[2],
-                    new BigDecimal(c[3]), Integer.parseInt(c[4]));
+                    new BigDecimal(c[3]), reorder);
             medicine.setStockQuantity(total);
             medicine = medicines.save(medicine);
-            batches.save(new StockBatch(medicine, String.format("B%03d-A", number), today.plusDays(expiry), older));
-            batches.save(new StockBatch(medicine, String.format("B%03d-B", number), today.plusDays(expiry + 240), total - older));
+            shelf.put(c[0], List.of(
+                    batches.save(new StockBatch(medicine, String.format("B%03d-A", number), today.plusDays(expiry), older)),
+                    batches.save(new StockBatch(medicine, String.format("B%03d-B", number), today.plusDays(expiry + 240), total - older))));
             StockMovement in = new StockMovement(medicine, StockMovementType.IN, total, "Opening stock", "OPENING", "System");
             in.setCreatedAt(opened);
             movements.save(in);
@@ -357,7 +503,12 @@ public class DataSeeder implements CommandLineRunner {
                 "TSH|Thyroid Stimulating Hormone|Endocrinology|1850|Blood|0.4 - 4.0|mIU/L|12", "DENGUE|Dengue NS1 Antigen|Microbiology|2400|Blood|Negative||4",
                 "UFR|Urine Full Report|Microbiology|600|Urine|No protein or sugar||3", "CULT|Urine Culture|Microbiology|1700|Urine|No growth||72",
                 "ECG|Electrocardiogram|Cardiology|1500|Recording|Normal sinus rhythm||1", "XRAY|X-Ray|Radiology|2300|Imaging|No abnormality||6",
-                "VITD|Vitamin D (25-OH)|Endocrinology|4800|Blood|30 - 100|ng/mL|24"};
+                "VITD|Vitamin D (25-OH)|Endocrinology|4800|Blood|30 - 100|ng/mL|24",
+                "CXR|Chest X-Ray|Radiology|2200|Imaging|Clear lung fields||4", "USS|Ultrasound Scan of Abdomen|Radiology|4500|Imaging|No abnormality||6",
+                "ECHO|Echocardiogram|Cardiology|8500|Imaging|Normal heart function||24", "ELEC|Serum Electrolytes (Sodium)|Biochemistry|1100|Blood|135 - 145|mmol/L|5",
+                "CRP|C-Reactive Protein|Biochemistry|1300|Blood|Below 6|mg/L|4", "TROP|Troponin I|Cardiology|3200|Blood|Below 0.04|ng/mL|2",
+                "FERR|Serum Ferritin|Haematology|2100|Blood|15 - 200|ng/mL|12", "STOOL|Stool Full Report|Microbiology|700|Stool|No parasites seen||6",
+                "BGRP|Blood Group and Rh|Haematology|600|Blood|Reported||2"};
         for (String row : rows) {
             String[] c = row.split("\\|");
             result.put(c[0], labTests.save(new LabTest(c[0], c[1], c[2], new BigDecimal(c[3] + ".00"), c[4], c[5],
@@ -372,7 +523,9 @@ public class DataSeeder implements CommandLineRunner {
             Map.entry("CREAT", new String[]{"0.9", "1.0", "1.1"}), Map.entry("URIC", new String[]{"5.8", "6.6", "7.9"}),
             Map.entry("TSH", new String[]{"1.8", "2.6", "3.1"}), Map.entry("DENGUE", new String[]{"Negative"}),
             Map.entry("UFR", new String[]{"No protein or sugar"}), Map.entry("ECG", new String[]{"Normal sinus rhythm"}),
-            Map.entry("XRAY", new String[]{"No fracture seen", "Mild joint space narrowing"}));
+            Map.entry("XRAY", new String[]{"No fracture seen", "Mild joint space narrowing"}),
+            Map.entry("CXR", new String[]{"Clear lung fields"}), Map.entry("USS", new String[]{"5 mm stone in the left kidney", "4 mm stone in the right kidney"}),
+            Map.entry("CULT", new String[]{"E. coli grown, sensitive to nitrofurantoin"}));
 
     private void seedLabOrders(List<Visit> visits, Map<String, LabTest> tests) {
         // Newest first, so open orders belong to recent visits.
@@ -381,18 +534,18 @@ public class DataSeeder implements CommandLineRunner {
         int created = 0;
         for (Visit visit : candidates) {
             for (String code : visit.visit().tests()) {
-                if (created == 30) {
+                if (created == 120) {
                     return;
                 }
-                LabOrderStatus status = created < 4 ? LabOrderStatus.ORDERED : created < 9 ? LabOrderStatus.COLLECTED
-                        : created == 15 || created == 24 ? LabOrderStatus.CANCELLED : LabOrderStatus.COMPLETED;
+                LabOrderStatus status = created < 8 ? LabOrderStatus.ORDERED : created < 18 ? LabOrderStatus.COLLECTED
+                        : created % 25 == 24 ? LabOrderStatus.CANCELLED : LabOrderStatus.COMPLETED;
                 LabTest test = tests.get(code);
                 Appointment appointment = visit.appointment();
                 LabOrder order = new LabOrder(appointment.getPatient(), appointment.getDoctor(), test,
                         code.equals("DENGUE") ? LabPriority.URGENT : LabPriority.ROUTINE);
                 order.setAppointment(appointment);
                 order.setStatus(status);
-                order.setOrderedAt(appointment.getDateTime().plusMinutes(20));
+                order.setOrderedAt(earlier(appointment.getDateTime().plusMinutes(20)));
                 order.setCreatedAt(order.getOrderedAt());
                 order.setReferenceRange(test.getReferenceRange());
                 if (status == LabOrderStatus.COLLECTED || status == LabOrderStatus.COMPLETED) {
@@ -415,27 +568,33 @@ public class DataSeeder implements CommandLineRunner {
 
     /** Returns when each current in-patient was admitted, so no clinic visit overlaps the stay. */
     private Map<Long, LocalDateTime> seedWards(List<Doctor> team, List<Patient> people) {
-        List<Bed> icu = ward("Intensive Care Unit", "Critical care", "Level 3", "Round-the-clock monitoring.", "ICU", 6, 22000);
-        List<Bed> medical = ward("General Medical Ward", "General", "Level 1", "Adult medical care.", "MED", 12, 6500);
-        List<Bed> surgical = ward("Surgical Ward", "Surgical", "Level 2", "Care before and after surgery.", "SUR", 8, 8500);
-        List<Bed> maternity = ward("Maternity Ward", "Maternity", "Level 2", "Antenatal and postnatal care.", "MAT", 6, 9500);
-        List<Bed> child = ward("Children's Ward", "Paediatric", "Level 1", "A parent can stay with each child.", "CHD", 8, 7000);
+        List<Bed> icu = ward("Intensive Care Unit", "Critical care", "Level 3", "Round-the-clock monitoring.", "ICU", 8, 22000);
+        List<Bed> medical = ward("General Medical Ward", "General", "Level 1", "Adult medical care.", "MED", 16, 6500);
+        List<Bed> surgical = ward("Surgical Ward", "Surgical", "Level 2", "Care before and after surgery.", "SUR", 12, 8500);
+        List<Bed> maternity = ward("Maternity Ward", "Maternity", "Level 2", "Antenatal and postnatal care.", "MAT", 10, 9500);
+        List<Bed> child = ward("Children's Ward", "Paediatric", "Level 1", "A parent can stay with each child.", "CHD", 10, 7000);
+        List<Bed> heart = ward("Cardiac Care Unit", "Critical care", "Level 3", "Heart monitoring and recovery.", "CCU", 6, 18000);
+        List<Bed> rooms = ward("Private Rooms", "Private", "Level 4", "Single rooms with a guest bed.", "PVT", 10, 15000);
 
         Map<Long, LocalDateTime> admitted = new HashMap<>();
         List<Patient> free = new ArrayList<>(people);
-        fill(maternity, 3, free, p -> p.getGender() == Gender.FEMALE && p.getAge() >= 22 && p.getAge() <= 40, team.get(8),
+        fill(maternity, 6, free, p -> p.getGender() == Gender.FEMALE && p.getAge() >= 22 && p.getAge() <= 40, team.get(8),
                 "Pregnancy, observation before delivery", admitted);
-        fill(child, 4, free, p -> p.getAge() < 14, team.get(4), "Bronchitis, needs oxygen monitoring", admitted);
+        fill(child, 6, free, p -> p.getAge() < 14, team.get(4), "Bronchitis, needs oxygen monitoring", admitted);
         fill(icu, 4, free, p -> p.getAge() >= 55, team.get(0), "Heart attack, under close monitoring", admitted);
-        fill(surgical, 5, free, p -> p.getAge() >= 18, team.get(6), "Fracture repair, recovering after surgery", admitted);
-        fill(medical, 8, free, p -> p.getAge() >= 16, team.get(2), "Dengue fever, platelet monitoring", admitted);
+        fill(surgical, 8, free, p -> p.getAge() >= 18, team.get(6), "Fracture repair, recovering after surgery", admitted);
+        fill(heart, 4, free, p -> p.getAge() >= 45, team.get(12), "Heart failure, fluid balance monitoring", admitted);
+        fill(rooms, 5, free, p -> p.getAge() >= 30, team.get(20), "Kidney stone removal, recovering well", admitted);
+        fill(medical, 11, free, p -> p.getAge() >= 16, team.get(2), "Dengue fever, platelet monitoring", admitted);
 
-        medical.get(11).setStatus(BedStatus.MAINTENANCE);
-        beds.save(medical.get(11));
+        for (Bed bed : List.of(medical.get(15), surgical.get(11), rooms.get(9))) {
+            bed.setStatus(BedStatus.MAINTENANCE);
+            beds.save(bed);
+        }
 
         // Earlier stays end at least ten days ago, before any current stay in the same bed.
         List<Patient> adults = free.stream().filter(p -> p.getAge() >= 18).toList();
-        for (int i = 0; i < Math.min(6, adults.size()); i++) {
+        for (int i = 0; i < Math.min(11, adults.size()); i++) {
             int nights = 2 + i % 3;
             Admission stay = new Admission(adults.get(i), team.get(2), medical.get(i), "Chest infection", "Recovered well on antibiotics.");
             stay.setAdmittedAt(today.minusDays(70 + i + nights).atTime(11, 0));
@@ -489,9 +648,12 @@ public class DataSeeder implements CommandLineRunner {
         Set<String> taken = new HashSet<>();
         LocalDateTime now = LocalDateTime.now();
         int past = 0, future = 0;
-        for (int attempt = 0; attempt < 20000 && (past < 88 || future < 32); attempt++) {
-            boolean wantPast = past < 88;
-            LocalDate day = wantPast ? today.minusDays(1 + random.nextInt(60)) : today.plusDays(random.nextInt(15));
+        for (int attempt = 0; attempt < 60000 && (past < 340 || future < 110); attempt++) {
+            // Today comes first, then busy recent weeks, then the coming three weeks.
+            boolean forToday = plans.size() < 14 && attempt < 5000;
+            boolean wantPast = !forToday && past < 340;
+            LocalDate day = forToday ? today : wantPast ? today.minusDays(1 + random.nextInt(random.nextBoolean() ? 14 : 90))
+                    : today.plusDays(1 + random.nextInt(20));
             Case visit = CASES.get(random.nextInt(CASES.size()));
             Doctor doctor = pick(team.stream().filter(d -> d.getDepartment().getName().equals(visit.department())).toList());
             Patient patient = people.get(random.nextInt(people.size()));
@@ -504,7 +666,7 @@ public class DataSeeder implements CommandLineRunner {
             int slots = (int) (Duration.between(window.getStartTime(), window.getEndTime()).toMinutes() / 30);
             LocalDateTime when = day.atTime(window.getStartTime()).plusMinutes(30L * random.nextInt(slots));
             LocalDateTime stay = admittedAt.get(patient.getId());
-            if ((!wantPast && when.isBefore(now)) || (stay != null && !when.plusHours(1).isBefore(stay))
+            if ((stay != null && !when.plusHours(1).isBefore(stay))
                     || !taken.add("doctor " + doctor.getId() + " " + when)) {
                 continue;
             }
@@ -513,7 +675,7 @@ public class DataSeeder implements CommandLineRunner {
                 continue;
             }
             plans.add(new Plan(doctor, patient, visit, when));
-            if (wantPast) {
+            if (when.isBefore(now)) {
                 past++;
             } else {
                 future++;
@@ -544,7 +706,7 @@ public class DataSeeder implements CommandLineRunner {
             result.add(visit);
             if (visit.completed()) {
                 double share = pick(new Double[]{1.0, 1.0, 1.0, 0.5, 0.0});
-                settle(billing.generateForAppointment(a), plan.when().plusMinutes(30), share);
+                settle(billing.generateForAppointment(a), earlier(plan.when().plusMinutes(30)), share);
             }
         }
         return result;
@@ -574,7 +736,7 @@ public class DataSeeder implements CommandLineRunner {
                 continue;
             }
             Appointment a = visit.appointment();
-            LocalDateTime written = a.getDateTime().plusMinutes(20);
+            LocalDateTime written = earlier(a.getDateTime().plusMinutes(20));
             MedicalRecord record = records.save(record(a, visit.visit(), written));
 
             Prescription prescription = new Prescription();
@@ -638,8 +800,7 @@ public class DataSeeder implements CommandLineRunner {
         for (Prescription.PrescriptionItem item : prescription.getItems()) {
             Medicine medicine = stock.get(item.getMedicineName());
             int left = item.getQuantity();
-            for (StockBatch batch : batches.findAll().stream().filter(b -> b.getMedicine().getId().equals(medicine.getId()))
-                    .sorted(Comparator.comparing(StockBatch::getExpiryDate)).toList()) {
+            for (StockBatch batch : shelf.get(item.getMedicineName())) {
                 int take = Math.min(left, batch.getQuantity());
                 batch.setQuantity(batch.getQuantity() - take);
                 left -= take;
@@ -672,12 +833,23 @@ public class DataSeeder implements CommandLineRunner {
                 audit(a.getDoctor().getUser().getName(), "DOCTOR", "COMPLETE_APPOINTMENT", "Appointment", a.getId(), a.getDateTime().plusMinutes(25));
             }
         }
+        for (Visit visit : visits) {
+            Appointment a = visit.appointment();
+            if (visit.completed() && a.getDateTime().isAfter(today.minusDays(10).atStartOfDay())) {
+                notify(a.getPatient().getUser(), "Visit completed", "Your visit with " + a.getDoctor().getUser().getName()
+                        + " is complete. The summary and invoice are ready.", NotificationType.BILLING, "/patient/invoices", earlier(a.getDateTime().plusMinutes(30)));
+            }
+        }
+        labOrders.findAll().stream().filter(o -> o.getStatus() == LabOrderStatus.COMPLETED).limit(40).forEach(o -> notify(o.getPatient().getUser(),
+                "Lab result ready", "Your " + o.getTest().getName() + " result is available.", NotificationType.LAB, "/patient/lab", o.getCompletedAt()));
         dispenses.findAll().stream().filter(d -> d.getCreatedAt().isAfter(today.minusDays(14).atStartOfDay()))
                 .forEach(d -> audit(pharmacist, "PHARMACIST", "DISPENSE_PRESCRIPTION", "Dispense", d.getId(), d.getCreatedAt()));
         long low = medicines.countLowStock();
         for (User admin : users.findByRoleOrderByNameAsc(Role.ADMIN)) {
             notify(admin, "Low stock", low + " medicines are at or below their reorder level.", NotificationType.PHARMACY, "/admin/pharmacy", LocalDateTime.now());
-            notify(admin, "Leave requests waiting", "Two doctors have asked for leave.", NotificationType.SYSTEM, "/admin/leaves", LocalDateTime.now());
+            notify(admin, "Leave requests waiting", "Four doctors have asked for leave.", NotificationType.SYSTEM, "/admin/leaves", LocalDateTime.now());
+            notify(admin, "Staff applications waiting", "Four people have applied to join the hospital.", NotificationType.SYSTEM, "/admin/approvals", LocalDateTime.now());
+            notify(admin, "New feedback", "Patients have sent new help and feedback requests.", NotificationType.SYSTEM, "/support", LocalDateTime.now());
         }
     }
 

@@ -64,7 +64,7 @@ export default function AdminPatients() {
                       <Avatar name={patient.user?.name} />
                       <div>
                         <strong>{patient.user?.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{patient.allergies && patient.allergies !== 'None' ? `Allergy: ${patient.allergies}` : 'No known allergies'}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{patient.allergies && patient.allergies !== 'None' ? `Allergy: ${patient.allergies}` : 'No known allergies'}</span>
                       </div>
                     </div>
                   </td>
@@ -72,7 +72,7 @@ export default function AdminPatients() {
                   <td data-label="Blood"><Badge tone="muted">{patient.bloodGroup || '—'}</Badge></td>
                   <td data-label="Contact">
                     {patient.user?.phone || '—'}
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{patient.user?.email}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{patient.user?.email}</span>
                   </td>
                   <td data-label="Registered">{date(patient.createdAt)}</td>
                   <td data-label="Actions">

@@ -96,23 +96,23 @@ export default function AdminBilling() {
                   <tr key={invoice.id}>
                     <td data-label="Invoice">
                       <strong>{invoice.invoiceNumber}</strong>
-                      <span className="muted" style={{ display: 'block', fontSize: 11 }}>{date(invoice.createdAt)}</span>
+                      <span className="muted" style={{ display: 'block', fontSize: 13 }}>{date(invoice.createdAt)}</span>
                     </td>
                     <td data-label="Patient">
                       {invoice.patient?.user?.name}
-                      <span className="muted" style={{ display: 'block', fontSize: 11 }}>{invoice.patient?.user?.email}</span>
+                      <span className="muted" style={{ display: 'block', fontSize: 13 }}>{invoice.patient?.user?.email}</span>
                     </td>
                     <td data-label="Service">
                       {invoice.appointment
-                        ? <>Consultation<span className="muted" style={{ display: 'block', fontSize: 11 }}>{invoice.appointment.doctor?.user?.name} · {date(invoice.appointment.dateTime)}</span></>
+                        ? <>Consultation<span className="muted" style={{ display: 'block', fontSize: 13 }}>{invoice.appointment.doctor?.user?.name} · {date(invoice.appointment.dateTime)}</span></>
                         : invoice.admission
-                          ? <>Admission<span className="muted" style={{ display: 'block', fontSize: 11 }}>{invoice.admission.bed?.ward?.name} · bed {invoice.admission.bed?.code}</span></>
+                          ? <>Admission<span className="muted" style={{ display: 'block', fontSize: 13 }}>{invoice.admission.bed?.ward?.name} · bed {invoice.admission.bed?.code}</span></>
                           : 'Hospital services'}
                     </td>
                     <td data-label="Total"><Money value={invoice.totalAmount} /></td>
                     <td data-label="Balance">
                       <span style={{ color: balance > 0 ? 'var(--warning)' : 'var(--success)', fontWeight: 600 }}>{money(balance)}</span>
-                      <span className="muted" style={{ display: 'block', fontSize: 11 }}>paid {money(invoice.amountPaid)}</span>
+                      <span className="muted" style={{ display: 'block', fontSize: 13 }}>paid {money(invoice.amountPaid)}</span>
                     </td>
                     <td data-label="Status"><Badge status={invoice.status.toLowerCase()} /></td>
                     <td data-label="Actions">
@@ -262,7 +262,7 @@ function EditModal({ invoice, onClose, onSaved }) {
       <Field label="Notes">
         <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Internal billing note…" />
       </Field>
-      <p className="muted" style={{ fontSize: 12 }}>
+      <p className="muted" style={{ fontSize: 14 }}>
         Line items are generated from the service. Editing them is supported by the API
         (<code>PATCH /api/billing/invoice/{'{id}'}</code>) and the invoice is re-totalled server-side.
       </p>

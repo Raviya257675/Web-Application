@@ -40,7 +40,10 @@ class AssistantServiceTest {
         var body = mapper.readTree(sent.get());
         assertFalse(body.path("store").asBoolean());
         assertTrue(body.path("instructions").asText().contains("ROLE_PATIENT"));
-        assertTrue(body.path("instructions").asText().contains("Staff approvals"));
+        assertTrue(body.path("instructions").asText().contains("Book a visit"));
+        assertFalse(body.path("instructions").asText().contains("Staff approvals"));
+        service("fake-test-key").answer(question(), "ROLE_ADMIN");
+        assertTrue(mapper.readTree(sent.get()).path("instructions").asText().contains("Staff approvals"));
         assertEquals("How do I book?", body.path("input").get(0).path("content").asText());
         assertFalse(sent.get().contains("fake-test-key"));
     }

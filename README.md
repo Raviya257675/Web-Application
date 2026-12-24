@@ -252,7 +252,7 @@ There are no shared or demo logins.
 - **Doctors, receptionists and pharmacists** can sign in only after the administrator approves them.
 - **The administrator** is created once with `SETUP-ADMIN.ps1` (or `APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD`). Nobody can register as one.
 
-`APP_SEED_ENABLED=true` adds invented Sri Lankan sample data to an **empty** database: 8 departments, 12 doctors, 4 staff, 40 patients, about 120 appointments, medicines, laboratory orders and 40 beds. These people use `@example.com` addresses and cannot sign in. Seeding never runs twice.
+`APP_SEED_ENABLED=true` adds invented Sri Lankan sample data to an **empty** database: 12 departments, 24 doctors, 120 patients, 450 appointments, 45 medicines, 120 laboratory orders, 72 beds, leave requests, feedback and four staff applications waiting for approval. On Windows, `LOAD-SAMPLE-DATA.ps1` backs up the database and does this. These people use `@example.com` addresses and cannot sign in. Seeding never runs twice.
 
 Never delete the `data/` folder: it is the hospital database.
 

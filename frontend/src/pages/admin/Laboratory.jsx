@@ -148,11 +148,11 @@ export default function AdminLaboratory() {
                     <tr key={order.id}>
                       <td data-label="Patient">
                         <strong>{order.patient?.user?.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{order.patient?.user?.email}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{order.patient?.user?.email}</span>
                       </td>
                       <td data-label="Test">
                         {order.test?.name}
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{order.test?.code} · {order.test?.sampleType}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{order.test?.code} · {order.test?.sampleType}</span>
                       </td>
                       <td data-label="Ordered by">{order.doctor?.user?.name}</td>
                       <td data-label="Priority"><Badge tone={order.priority === 'URGENT' ? 'danger' : 'muted'}>{order.priority}</Badge></td>
@@ -192,11 +192,11 @@ export default function AdminLaboratory() {
                     <tr key={test.id}>
                       <td data-label="Test">
                         <strong>{test.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{test.code}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{test.code}</span>
                       </td>
                       <td data-label="Category">{test.category || '—'}</td>
                       <td data-label="Sample">{test.sampleType || '—'}</td>
-                      <td data-label="Reference range"><span className="muted" style={{ fontSize: 12 }}>{test.referenceRange || '—'}</span></td>
+                      <td data-label="Reference range"><span className="muted" style={{ fontSize: 14 }}>{test.referenceRange || '—'}</span></td>
                       <td data-label="Price"><Money value={test.price} /></td>
                       <td data-label="Turnaround">{test.turnaroundHours}h</td>
                       <td data-label="Actions">
@@ -233,7 +233,7 @@ export default function AdminLaboratory() {
           <Field label="Technician"><input value={resultFor?.technician || ''} readOnly disabled /></Field>
         </div>
         <Field label="Remarks"><textarea rows={3} value={resultForm.remarks} onChange={(e) => setResultForm({ ...resultForm, remarks: e.target.value })} placeholder="Interpretation or follow-up advice…" /></Field>
-        <p className="muted" style={{ fontSize: 12 }}>Publishing notifies the patient and the ordering doctor, and locks the order as completed.</p>
+        <p className="muted" style={{ fontSize: 14 }}>Publishing notifies the patient and the ordering doctor, and locks the order as completed.</p>
       </Modal>
 
       <Modal
@@ -246,7 +246,7 @@ export default function AdminLaboratory() {
         {detail ? (
           <>
             <div className="grid-2">
-              <div className="detail"><span>Result</span><strong style={{ fontSize: 20 }}>{detail.resultValue} {detail.resultUnit || ''}</strong></div>
+              <div className="detail"><span>Result</span><strong style={{ fontSize: 22 }}>{detail.resultValue} {detail.resultUnit || ''}</strong></div>
               <div className="detail"><span>Reference range</span><strong>{detail.referenceRange || '—'}</strong></div>
               <div className="detail"><span>Collected</span><strong>{detail.collectedAt ? dateTime(detail.collectedAt) : '—'}</strong></div>
               <div className="detail"><span>Reported</span><strong>{detail.completedAt ? dateTime(detail.completedAt) : '—'}</strong></div>

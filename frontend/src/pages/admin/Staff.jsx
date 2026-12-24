@@ -118,7 +118,7 @@ export default function AdminStaff({ approvals = false }) {
                       <Avatar name={user.name} />
                       <div>
                         <strong>{user.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{user.email}</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{user.email}</span>
                       </div>
                     </div>
                   </td>
@@ -187,7 +187,7 @@ export default function AdminStaff({ approvals = false }) {
             </>
           ) : null}
         </div>
-        <p className="muted" style={{ fontSize: 12 }}>
+        <p className="muted" style={{ fontSize: 14 }}>
           Doctor accounts also get a Doctor profile and a default Monday–Friday 09:00–13:00 rota, which they can change themselves.
         </p>
       </Modal>

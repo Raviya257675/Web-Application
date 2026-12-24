@@ -93,14 +93,14 @@ export default function DoctorAppointments() {
                 <tr key={appointment.id}>
                   <td data-label="Patient">
                     <strong>{appointment.patient?.user?.name}</strong>
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{appointment.patient?.age ?? '—'} yrs · {appointment.patient?.bloodGroup || '—'}</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{appointment.patient?.age ?? '—'} yrs · {appointment.patient?.bloodGroup || '—'}</span>
                   </td>
                   <td data-label="Schedule">
                     {date(appointment.dateTime)}
-                    <span className="muted" style={{ display: 'block', fontSize: 11 }}>{time(appointment.dateTime)} · {appointment.durationMinutes} min</span>
+                    <span className="muted" style={{ display: 'block', fontSize: 13 }}>{time(appointment.dateTime)} · {appointment.durationMinutes} min</span>
                   </td>
                   <td data-label="Token">#{appointment.tokenNumber ?? '—'}</td>
-                  <td data-label="Reason"><span className="muted" style={{ fontSize: 12 }}>{appointment.reason || '—'}</span></td>
+                  <td data-label="Reason"><span className="muted" style={{ fontSize: 14 }}>{appointment.reason || '—'}</span></td>
                   <td data-label="Status"><Badge status={appointment.status.toLowerCase()} /></td>
                   <td data-label="Actions">
                     <div className="row-gap" style={{ justifyContent: 'flex-end' }}>
@@ -113,10 +113,10 @@ export default function DoctorAppointments() {
                       ) : null}
                       {appointment.status === 'COMPLETED' ? (
                         withRecords.has(appointment.id)
-                          ? <span className="muted" style={{ fontSize: 11 }}>Record signed</span>
+                          ? <span className="muted" style={{ fontSize: 13 }}>Record signed</span>
                           : <button type="button" className="btn btn--sm btn--primary" onClick={() => setRecordFor(appointment)}>Write record</button>
                       ) : null}
-                      {appointment.status === 'CANCELLED' || appointment.status === 'NO_SHOW' ? <span className="muted" style={{ fontSize: 11 }}>Closed</span> : null}
+                      {appointment.status === 'CANCELLED' || appointment.status === 'NO_SHOW' ? <span className="muted" style={{ fontSize: 13 }}>Closed</span> : null}
                     </div>
                   </td>
                 </tr>

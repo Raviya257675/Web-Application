@@ -150,7 +150,10 @@ public class UserService {
         notificationService.send(user, approve ? "Staff access approved" : "Staff application reviewed",
                 approve ? "You can now sign in to your staff workspace. Doctors should publish their availability before accepting appointments." : "Please contact hospital administration regarding your application.",
                 com.meridian.hms.domain.Enums.NotificationType.SYSTEM, null);
-        mail.sendLater(user.getEmail(), EmailTemplates.reviewed(user.getName(), approve));
+        // Real applicants chose a password. Sample ones have none, and their addresses cannot receive mail.
+        if (!User.NO_PASSWORD.equals(user.getPasswordHash())) {
+            mail.sendLater(user.getEmail(), EmailTemplates.reviewed(user.getName(), approve));
+        }
         return get(id);
     }
 

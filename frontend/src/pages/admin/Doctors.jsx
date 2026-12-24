@@ -156,12 +156,12 @@ export default function AdminDoctors() {
                       <Avatar name={doctor.user?.name} />
                       <div>
                         <strong>{doctor.user?.name}</strong>
-                        <span className="muted" style={{ display: 'block', fontSize: 11 }}>{doctor.specialization} · {doctor.experienceYears ?? 0} yrs</span>
+                        <span className="muted" style={{ display: 'block', fontSize: 13 }}>{doctor.specialization} · {doctor.experienceYears ?? 0} yrs</span>
                       </div>
                     </div>
                   </td>
                   <td data-label="Department">{doctor.department?.name}</td>
-                  <td data-label="Rota"><span className="muted" style={{ fontSize: 12 }}>{rotaSummary(doctor.availableSlots)}</span></td>
+                  <td data-label="Rota"><span className="muted" style={{ fontSize: 14 }}>{rotaSummary(doctor.availableSlots)}</span></td>
                   <td data-label="Fee"><Money value={doctor.consultationFee} /></td>
                   <td data-label="Status"><Badge status={doctor.active ? 'active' : 'inactive'} /></td>
                   <td data-label="Actions">
