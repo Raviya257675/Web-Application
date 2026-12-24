@@ -104,7 +104,7 @@ public class AssistantService {
         } catch (javax.net.ssl.SSLException e) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_TLS", "Java could not verify the AI provider's HTTPS connection. Ask hospital support to check Java certificates or the network proxy.");
         } catch (java.io.IOException e) {
-            if (provider.equals("ollama")) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_OFFLINE", "Local AI is not running. Start START-LOCAL-AI.ps1 on the server PC, then retry. No API key or payment is needed.");
+            if (provider.equals("ollama")) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_OFFLINE", "Local AI is not running. Start Ollama on the server PC, then retry. No API key or payment is needed.");
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NETWORK", "The backend could not reach the AI provider. Check the server's internet connection, DNS and proxy settings.");
         } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw unavailable();
         } catch (Exception e) { throw unavailable();
@@ -112,8 +112,8 @@ public class AssistantService {
     }
     private ApiException providerFailure(int status, String body) {
         if (provider.equals("ollama")) {
-            if (status == 404) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_MODEL", "The local model is not installed yet. Run START-LOCAL-AI.ps1 to download it, then retry.");
-            return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_ERROR", "Local AI could not finish the reply. Close unused applications to free memory and restart START-LOCAL-AI.ps1.");
+            if (status == 404) return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_MODEL", "The local model is not installed yet. Download it with Ollama, then retry.");
+            return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_LOCAL_ERROR", "Local AI could not finish the reply. Close unused applications to free memory and restart Ollama.");
         }
         String code = "";
         try { code = mapper.readTree(body).path("error").path("code").asText(); } catch (Exception ignored) { }

@@ -13,8 +13,7 @@ This edition takes the original MERN project and **replaces the Node/Express + M
 Spring Boot 3 / Spring Data JPA**, then extends it with six new hospital modules. The React frontend
 was rebuilt against the new API and ships inside the same executable jar.
 
-> **Original Java-only mode:** double-click `RUN-WINDOWS.bat` (or `./RUN-LINUX-MAC.sh`).
-> The original standalone Java runner starts at **http://localhost:8080**. For the new hybrid version, use the `START-HYBRID` runner and browse **http://localhost:5000**.
+> **Run it:** double-click `RUN-WINDOWS.bat` (or run `./RUN-LINUX-MAC.sh`) and open **http://localhost:8080**. The Express gateway on port 5000 is optional; see [docs/HYBRID_GATEWAY.md](docs/HYBRID_GATEWAY.md).
 
 ---
 
@@ -499,24 +498,6 @@ java -jar hospital-management-system.jar --spring.profiles.active=mysql
 ```
 
 The MySQL profile is in `backend/src/main/resources/application-mysql.properties`.
-
----
-
-## Submission package (EC4307)
-
-The rubric evidence is packaged in `docs/`:
-
-| File | Purpose |
-|---|---|
-| `docs/EC4307_Mini_Project_Report.docx` / `.pdf` | 6-page report: introduction, architecture, ERD, CRUD evidence, validation, testing, UI/UX, conclusion, rubric mapping |
-| `docs/ERD.md` | Full database design: 25-table catalogue, relationships, keys, design decisions |
-| `docs/DEMO_SCRIPT.md` | One-page run-of-show for the 4 min 30 s demonstration |
-| `docs/DEMO_SPEECH.md` | Word-for-word speech, cue card and fallback lines |
-| `docs/VIDEO_GUIDE.md` | Recording setup (OBS/Zoom), camera framing, delivery and contingency |
-| `docs/SUBMISSION_CHECKLIST.md` | What to submit, GitHub push steps, rubric checklist and pre-demo reset |
-| `docs/screenshots/` | Screenshots covering every portal and module, the CRUD flows, validation and mobile layout, plus the ERD |
-
-Rename the report and video with your index number before uploading, as required by the rubric.
 
 ---
 
