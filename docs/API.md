@@ -39,7 +39,7 @@ Response: `{ user, accessToken, refreshToken }`.
 ### `POST /auth/login` — public
 
 ```json
-{ "email": "admin@hospital.test", "password": "Password123!" }
+{ "email": "you@example.com", "password": "your password" }
 ```
 
 ### `POST /auth/refresh` — public

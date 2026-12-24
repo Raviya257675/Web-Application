@@ -63,14 +63,7 @@ From the project folder with installed frontend/gateway dependencies:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\VERIFY-PRECOMMIT.ps1
 ```
 
-For the optional API workflow suite, first start a **disposable** server (never reuse the real database):
-
-```powershell
-java -Xmx512m -jar .\backend\target\hospital-management-system.jar --server.port=18084 "--spring.datasource.url=jdbc:h2:mem:precommit-review;DB_CLOSE_DELAY=-1" --spring.jpa.hibernate.ddl-auto=create-drop --app.seed.enabled=true
-```
-
-In another terminal run `python scripts/check-isolated-workflows.py`. Stop that test server afterwards.
-This script is pinned to localhost:18084 and uses the seeded test credentials. It must not be redirected to the normal application.
+For the full workflow check, follow the notes at the top of `scripts/check-isolated-workflows.py`. Use a **disposable** server only.
 
 ## Limits / hosting decisions
 

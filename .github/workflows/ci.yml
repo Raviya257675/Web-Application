@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+
+  gateway:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gateway } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: gateway/package-lock.json }
+      - run: npm ci
+      - run: npm test
+
+  backend-h2:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: sh ./mvnw -B verify
+
+  backend-postgres:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: hms, POSTGRES_PASSWORD: ci-only, POSTGRES_DB: hms }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U hms" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DB_URL: jdbc:postgresql://localhost:5432/hms
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SPRING_DATASOURCE_USERNAME: hms
+      SPRING_DATASOURCE_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      # LegacySchemaMigrationTest covers old H2 files only.
+      - run: sh ./mvnw -B test '-Dtest=!LegacySchemaMigrationTest'
+
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: hms, POSTGRES_PASSWORD: ci-only, POSTGRES_DB: hms }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U hms" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t meridian-hms .
+      - name: Start the image with test-only settings
+        run: |
+          python3 scripts/mail_stub.py &
+          docker run -d --name hms --network host --memory=512m \
+            -e SPRING_PROFILES_ACTIVE=postgres \
+            -e DATABASE_URL=jdbc:postgresql://localhost:5432/hms \
+            -e DATABASE_USER=hms -e DATABASE_PASSWORD=ci-only \
+            -e MERIDIAN_JWT_SECRET=ci-only-secret-that-is-never-used-anywhere-else \
+            -e APP_MAIL_PROVIDER=brevo -e BREVO_API_KEY=ci-only -e APP_MAIL_FROM=ci@example.com \
+            -e BREVO_ENDPOINT=http://127.0.0.1:18090/send \
+            -e APP_ADMIN_EMAIL=ci-admin@example.com -e APP_ADMIN_PASSWORD=CiOnlyPassword456! \
+            -e APP_SEED_ENABLED=true -e APP_AUTH_RATE_LIMIT=1000 -e APP_MAIL_COOLDOWN_SECONDS=0 \
+            meridian-hms
+          timeout 180 sh -c 'until curl -fsS http://localhost:8080/api/public/health; do sleep 2; done'
+      - name: Run the whole hospital workflow
+        run: python3 scripts/check-isolated-workflows.py
+        env:
+          CHECK_URL: http://localhost:8080
+          CHECK_ADMIN_EMAIL: ci-admin@example.com
+          CHECK_ADMIN_PASSWORD: CiOnlyPassword456!
+      - name: Memory use and logs
+        if: always()
+        run: docker stats --no-stream hms; docker logs --tail 80 hms

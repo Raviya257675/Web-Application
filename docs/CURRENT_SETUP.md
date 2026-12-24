@@ -25,8 +25,8 @@ java -jar .\hospital-management-system-local-ai.jar
 
 Open http://localhost:8080. Running from the project folder preserves the same `data/meridian` database location.
 For development, also run `npm run dev` in `frontend` and open http://localhost:5173.
-To use Feedback & Support, run `npm ci` then `npm start` in `gateway` and open http://localhost:5000/support.
-The support module is owned by the gateway; it is not a Vite route.
+Help & feedback is a normal page of the application at `/support`. The Node gateway in `gateway` is optional: it only
+serves the pages and forwards `/api` on http://localhost:5000.
 
 The portable `.tools` runtime/model folder on the original PC is deliberately not committed. On another PC,
 install Ollama separately, run `ollama pull qwen3:1.7b`, and keep Ollama serving on http://127.0.0.1:11434.
@@ -36,15 +36,13 @@ Model installation requires internet and adequate storage/RAM. Local AI replies 
 
 ## Accounts and data
 
-Automatic demo seeding is disabled. Existing accounts/data remain intact. Patients and administrators can register;
-doctor/receptionist/pharmacist applications need administrator approval. Doctor profiles need availability before booking.
-For a disposable demonstration only, explicitly set `APP_SEED_ENABLED=true` with an empty test database.
+See [ACCOUNT_SETUP.md](../ACCOUNT_SETUP.md). Every new account confirms its email address, staff also need approval, and the
+single administrator is created with `SETUP-ADMIN.ps1`. Existing accounts and data remain intact.
+For a disposable demonstration, set `APP_SEED_ENABLED=true` with an empty database.
 Never delete the real `data` folder to make a test pass.
 
-The current self-registration policy permits immediate administrator accounts, as requested for this university project.
-This is a local demonstration policy, not suitable for an unrestricted public hospital deployment. Likewise, the default
-JWT signing secret is a demo value: set a private `MERIDIAN_JWT_SECRET` of at least 32 random bytes before hosting.
-Do not put its value into Git. H2 console/demo data require separate deployment hardening.
+The default JWT signing secret is for local use only. The hosted `postgres` profile refuses to start with it, and closes the
+H2 console and Swagger. See [build/03_HOSTING_CICD_SPEC.md](build/03_HOSTING_CICD_SPEC.md) and `.env.example`.
 
 ## Verify before committing
 
@@ -52,7 +50,4 @@ Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\VERIFY-PRECOMMIT.ps1`
 It does not create a Git commit or push. For a real AI check, start the backend/Ollama then run `CHECK-LOCAL-AI.ps1`.
 Read [PRECOMMIT_REVIEW.md](PRECOMMIT_REVIEW.md) for coverage and limitations.
 
-This exported folder did not contain `.git` at review time. Initialize Git in this project folder if needed, then
-review `git status --short` and staged filenames before committing. `.gitignore` excludes databases, backups,
-environment files, logs, generated JARs, node_modules, model weights and test artifacts. Ignore rules do not untrack
-anything already tracked in another repository. Never commit private patient data, API keys or model downloads.
+Never commit private patient data, API keys or model downloads.

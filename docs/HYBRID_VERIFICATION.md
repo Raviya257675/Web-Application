@@ -1,3 +1,5 @@
+> Historical record of an older version. Current results are in [build/04_ACCEPTANCE_TESTS.md](build/04_ACCEPTANCE_TESTS.md). Feedback has since moved into Spring Boot.
+
 # Hybrid Gateway — Verification Notes
 
 Test date: 2026-10-31. The original source and executable Spring Boot jar were preserved.
