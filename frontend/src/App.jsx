@@ -44,6 +44,7 @@ import PatientAdmissions from './pages/patient/Admissions.jsx';
 
 import Notifications from './pages/Notifications.jsx';
 import Reception from './pages/reception/Reception.jsx';
+import Support from './pages/Support.jsx';
 import Account from './pages/Account.jsx';
 
 function HomeRedirect() {
@@ -81,6 +82,7 @@ export default function App() {
             <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
+        <Route path="/support" element={<DashboardLayout />}><Route index element={<Support />} /></Route>
         <Route path="/account" element={<DashboardLayout />}><Route index element={<Account />} /></Route>
         <Route element={<RoleRoute allowed={['ADMIN']} />}>
           <Route path="/admin" element={<DashboardLayout />}>

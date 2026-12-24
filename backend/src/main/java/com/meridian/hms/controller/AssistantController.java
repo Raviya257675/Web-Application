@@ -21,7 +21,7 @@ public class AssistantController {
                           @NotBlank @Size(max=2000) String content) {}
     public record ChatRequest(@NotEmpty @Size(max=12) List<@NotNull @Valid Message> messages) {}
     @GetMapping("/status")
-    public ApiResponse<?> status() { return ApiResponse.ok(Map.of("configured", service.configured(), "provider", service.provider())); }
+    public ApiResponse<?> status() { return ApiResponse.ok(Map.of("configured", service.configured(), "provider", service.provider(), "label", service.label())); }
     @PostMapping("/chat")
     public ApiResponse<?> chat(@Valid @RequestBody ChatRequest body, HttpServletRequest request, Authentication auth) {
         if (!body.messages().getLast().role().equals("user")) throw ApiException.badRequest("INVALID_CHAT", "The last message must be your question.");

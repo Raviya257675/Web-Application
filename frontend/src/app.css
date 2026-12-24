@@ -1300,3 +1300,8 @@
 
 /* Email verification */
 .code-input { font-size: 1.5rem; font-weight: 600; letter-spacing: .4em; text-align: center; }
+
+/* Help & feedback */
+.support-item { padding: 14px 0; border-top: 1px solid #e2eaf1; }
+.support-item h3 { margin: 8px 0 4px; font-size: 1rem; }
+.support-item p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }

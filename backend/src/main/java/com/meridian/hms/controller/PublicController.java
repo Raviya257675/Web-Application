@@ -38,6 +38,12 @@ public class PublicController {
         this.doctorService = doctorService;
     }
 
+    /** For the hosting platform. It must not query the database, which would keep it awake. */
+    @GetMapping("/health")
+    public ApiResponse<Map<String, String>> health() {
+        return ApiResponse.ok(Map.of("status", "UP"));
+    }
+
     @GetMapping("/stats")
     public ApiResponse<Map<String, Object>> stats() {
         Map<String, Object> stats = new LinkedHashMap<>();
